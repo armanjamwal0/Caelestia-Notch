@@ -16,6 +16,14 @@ VisualiserBars::VisualiserBars(QQuickItem* parent)
     setAntialiasing(true);
 }
 
+void VisualiserBars::setDotted(bool dotted) {
+    if (m_dotted == dotted)
+        return;
+    m_dotted = dotted;
+    emit dottedChanged();
+    update();
+}
+
 void VisualiserBars::advance(qreal dt) {
     if (m_displayValues.isEmpty() || m_settled)
         return;
@@ -131,6 +139,23 @@ void VisualiserBars::drawGroup(QPainter* painter, qreal xOffset, qreal groupWidt
 
         const qreal x = static_cast<qreal>(i) * slotWidth + xOffset;
         const qreal r = std::min({ m_rounding, barWidth / 2.0, barHeight });
+
+        if (m_dotted && m_mirrored) {
+            // A centre dot and symmetric pairs. Grow the outer pair continuously
+            // so quiet changes remain visible even at small logical sizes.
+            const qreal pitch = std::min(slotWidth, h / 5.0);
+            const qreal radius = std::min(barWidth, pitch * 0.76) / 2;
+            const qreal cx = x + barWidth / 2;
+            painter->drawEllipse(QPointF(cx, baseline), radius, radius);
+            for (qreal offset = pitch; offset + radius <= baseline; offset += pitch) {
+                const qreal scale = std::clamp((barHeight - offset + pitch) / pitch, 0.0, 1.0);
+                if (scale <= 0)
+                    break;
+                painter->drawEllipse(QPointF(cx, baseline - offset), radius * scale, radius * scale);
+                painter->drawEllipse(QPointF(cx, baseline + offset), radius * scale, radius * scale);
+            }
+            continue;
+        }
 
         QPainterPath path;
 

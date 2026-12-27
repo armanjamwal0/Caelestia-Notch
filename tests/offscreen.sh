@@ -21,4 +21,9 @@ fi
 test -s "$tmp/shell.qml"
 test -s "$tmp/config/config.json"
 if [[ ${1:-} == DownloadsTest ]]; then test -s "$tmp/Downloads/finished" && test -s "$tmp/Downloads/another"; fi
+if [[ ${1:-} == VisualiserTest ]]; then
+    dir="$tmp/state/caelestia-notch"
+    test -s "$dir/dots.png" && test -s "$dir/bars.png" || exit 1
+    if cmp -s "$dir/dots.png" "$dir/bars.png"; then echo "Identical visualizers"; exit 1; fi
+fi
 echo "Offscreen assertions passed"

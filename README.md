@@ -10,7 +10,7 @@ An independent Quickshell port of the [Novae notch](https://github.com/novae-dot
 |---|---|
 | Clock and dashboard | On an empty workspace, hover over the upper edge to open Caelestia’s dashboard. |
 | Timer and stopwatch | Click the clock to set a countdown or record laps. Both can run together. |
-| Music | Play media in an MPRIS player such as Spotify. Hover for track details and click the cover for controls. Install CAVA for live bars. |
+| Music | Play media in an MPRIS player such as Spotify. Hover for track details and click the cover for controls. Install CAVA for live dots or bars. Click the visualizer to switch styles. |
 | File shelf | Drop files onto the island. Right-click the clock to open or hide the shelf. Right-click a tile to forget its path. |
 | Downloads | Watch supported browser partial files and Steam updates. The ring shows a percentage when a total is available. |
 | Recording | See elapsed time for a supported gpu-screen-recorder session. |
@@ -52,6 +52,21 @@ Click either activity ring to reopen its controls. Click the clock again or use 
 
 In Caelestia mode, hover over the top quarter of the island briefly to open the dashboard. The rest of the clock stays available for clicks. Media, downloads and device indicators respond to their services automatically.
 
+## Music visualizer
+
+Install `cava` and restart the notch once if it was already running. Play a track in an MPRIS player on a visible workspace. Click the animation next to the clock to switch between **dots** and **bars** for the current session. Both styles use the same live audio levels. Clicking the artwork opens playback controls.
+
+To keep your preferred style after restart, set `visualiserStyle` to `"dots"` (default) or `"bars"` in `~/.config/caelestia-notch/config.json`. For continuous playback animation on battery, merge these keys into the existing JSON object.
+
+```json
+{
+  "visualiserStyle": "dots",
+  "notchVisualiserOnBattery": true
+}
+```
+
+The upstream battery setting defaults to false, so only brief track changes animate on battery unless you opt in. Power Saver still pauses the visualizer. Use `caelestia-notch status` to check playback, CAVA availability, incoming levels and battery settings.
+
 ## Commands
 
 ```sh
@@ -87,7 +102,7 @@ Hover a bubble to expand it. A close glyph tucks eligible bubbles away. Click th
 Edit **~/.config/caelestia-notch/config.json** or the equivalent XDG_CONFIG_HOME path. See [all defaults](config/config.json). The file is flat. Durations are milliseconds. Omitted keys inherit defaults. Use start, center or end for align. Set mode to auto, caelestia or standalone. Auto checks the running shell on launch. Restart after changing hosts.
 
 * On an empty workspace the clock appears with active media and activities. A tiled workspace with a vertical bar or active-window label hides standing content by upstream design. Try an empty workspace before diagnosing a missing notch. Floating windows can cover the standing pill. Fullscreen hides it.
-* showMusic controls standing media. The brief track-change pill is separate. Spotify and browser tabs must advertise MPRIS. Browser media integration and artwork availability vary. Upstream's short visualizer warm-up animation hands over to real CAVA samples. Battery animation uses notchVisualiserOnBattery, normally false. A power-saver profile suspends animation.
+* showMusic controls standing media. The brief track-change pill is separate. Spotify and browser tabs must advertise MPRIS. Browser media integration and artwork availability vary. Both visualizer styles respond from the first CAVA samples. Battery animation uses notchVisualiserOnBattery, normally false. A power-saver profile suspends animation.
 * showTimer covers countdown and stopwatch. Downloads need no browser extension. The upstream watcher checks the XDG Downloads directory for .crdownload, .part, .download and .opdownload. A sparse preallocated file can give a percentage. Growing files without totals show bytes, speed and an indeterminate ring. Partial files with no writes for 60 seconds drop out of the activity list. A file watch brings them back when writing resumes, including after browser restarts. This timeout also hides long network stalls. The watcher never changes or deletes the files. Steam must be running and writing app manifests in its standard or Flatpak libraries. Completion removes the activity.
 * Recording detection follows one same-user gpu-screen-recorder process writing to an absolute file path. Replay buffers, multiple sessions and other backends are excluded. Pause tracking is local and may drift after external controls. Stop and pause validate identity and use a Linux pidfd.
 * Notification routing and per-screen drawer visibility require the [optional Caelestia bridge](docs/INTEGRATION.md). The default notifApps array is empty. Use e.g. `"notifApps": ["discord", "signal"]` after connecting the bridge. showPolkit is retained for config compatibility only. Existing system authentication remains in charge.

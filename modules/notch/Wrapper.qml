@@ -22,20 +22,13 @@ Item {
 
     property bool shown
     readonly property bool showPanel: shouldBeActive && visible
-    readonly property bool listen: showPanel && playing && (musicShown || trackActive) && visualiserLive && !activityShown && !PowerSaving.pauseVisualisers
+    readonly property bool listen: showPanel && playing && ((persistent && musicShown) || trackActive) && visualiserLive && !activityShown && !PowerSaving.pauseVisualisers
     onListenChanged: if (screen)
         Audio.request(screen.name, listen)
     Component.onDestruction: {
         Audio.request(screen?.name ?? "", false);
         Bridge.setAvailable(screen?.name ?? "", false);
     }
-
-    // Whether cava has ever produced a spectrum with a real level in it, which is what the pill
-    // uses to decide between its placeholder pattern and the real bars. Deliberately one way:
-    // cava keeps the autosensitivity it has learned while it is stopped, so once it has ramped up
-    // it does not have to again for the rest of the session, and a quiet passage never gets
-    // mistaken for a cold start on a later pill.
-    property bool cavaWarm: false
 
     // NOTE(fork): the drop shelf (services/Shelf.qml). Called up wherever the notch is while a file is
     // dragged towards it (fileDragNear, set from modules/drawers/Interactions.qml) or while it has
@@ -53,7 +46,7 @@ Item {
     readonly property alias pluginShown: pluginBubbles.wanted
 
     readonly property bool fullscreen: clients.some(c => c.mapped && !c.hidden && c.fullscreen > 1 && [hyprMon?.activeWorkspace?.address, hyprMon?.specialWorkspace?.address].includes(c.workspace?.address))
-    readonly property bool playing: Players.active?.isPlaying === true
+    readonly property bool playing: Players.recentPlayer?.isPlaying === true
     // Whether there is still something worth showing, even if it is only paused right now.
     // NOTE(fork): except a browser's, once it has been paused for a while: a paused tab is not the
     // kind of thing the notch should stand there showing (see browserDropped in Players)
@@ -493,29 +486,6 @@ Item {
     }
 
     Connections {
-        // Watches the spectrum itself rather than a peak property's change signal: a passage that
-        // holds the loudest bar steady for a while still has to be able to warm this up. Stops
-        // costing anything at all once it has, since there is nothing left to wait for.
-        function onValuesChanged(): void {
-            if (root.cavaWarm)
-                return;
-
-            const values = Audio.values;
-            for (let i = 0; i < values.length; i++) {
-                if (values[i] >= 0.4) {
-                    root.cavaWarm = true;
-                    return;
-                }
-            }
-        }
-
-        // Nothing to watch for once warm (the call per update is what it costs)
-        enabled: !root.cavaWarm
-
-        target: Audio
-    }
-
-    Connections {
         function onTrackChanged(): void {
             root.shown = true;
             showTimer.restart();
@@ -712,7 +682,6 @@ Item {
             onMediaPressed: root.controlsRequested(2)
             onClockPressed: root.controlsRequested(-1)
 
-            cavaWarm: root.cavaWarm
             allowLive: root.visualiserLive && Audio.available
             playing: root.playing
             trackChanged: root.trackActive

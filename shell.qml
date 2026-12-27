@@ -36,6 +36,15 @@ ShellRoot {
                 stopwatch: Stopwatch.active,
                 downloads: Downloads.count,
                 shelf: Shelf.count,
+                visualiser: {
+                    style: Audio.style,
+                    available: Audio.available,
+                    receiving: Audio.values.length > 0,
+                    playing: Players.recentPlayer?.isPlaying === true,
+                    onBattery: PowerSaving.onBattery,
+                    batteryEnabled: Config.notch.notchVisualiserOnBattery,
+                    powerSaver: PowerSaving.pauseVisualisers
+                },
                 mode: Config.integrated ? "caelestia" : "standalone",
                 enabled: Config.notch.enabled
             });

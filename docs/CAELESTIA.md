@@ -37,7 +37,7 @@ Look for `"mode":"caelestia"` and `"enabled":true` in the status output. Auto mo
 2. Hover briefly over the top quarter of the island. Move down into the dashboard and away to dismiss it. This follows Caelestia’s dashboard hover setting.
 3. Click the clock lower down. Set a timer, press **Start**, then close the panel. Click the activity ring to return.
 4. Right-click the clock, drop a local file onto the shelf and right-click the clock again to hide it. Reopen it to find your file. Right-click the tile to remove its reference. The source file stays in place.
-5. Play a track in an MPRIS player and click its artwork. See [all features](../README.md#features) for other activities and requirements.
+5. Play a track in an MPRIS player and click its artwork. With CAVA installed, click the [visualizer](../README.md#music-visualizer) to switch between dots and bars. Set `notchVisualiserOnBattery` to `true` for continuous animation while unplugged. See [all features](../README.md#features) for other activities and requirements.
 
 ## 4. Start automatically if desired
 
@@ -54,6 +54,7 @@ Edit `~/.config/caelestia-notch/config.json` in your preferred text editor. With
   "compact": true,
   "showClock": true,
   "showMusic": true,
+  "visualiserStyle": "dots",
   "notchVisualiserOnBattery": false
 }
 ```

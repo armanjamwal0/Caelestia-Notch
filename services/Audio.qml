@@ -7,6 +7,13 @@ Singleton {
     property var screens: ({})
     property bool available: !!Quickshell.env("CN_CAVA")
     property var values: []
+    readonly property string defaultStyle: Config.notch.visualiserStyle
+    property string overrideStyle: ""
+    readonly property string style: overrideStyle || defaultStyle
+    onDefaultStyleChanged: overrideStyle = ""
+    function toggleStyle() {
+        overrideStyle = style === "dots" ? "bars" : "dots";
+    }
     function getStreamName(stream) {
         return stream.properties["application.name"] || stream.description || stream.name;
     }
@@ -20,11 +27,12 @@ Singleton {
     }
     Process {
         running: Object.keys(root.screens).length > 0 && root.available
-        command: ["cava", "-p", Quickshell.shellPath("config/cava.conf")]
+        command: [Quickshell.env("CN_CAVA") || "cava", "-p", Quickshell.shellPath("config/cava.conf")]
         stdout: SplitParser {
             onRead: line => root.values = line.split(";").filter(v => v.length).map(v => Number(v) / 100)
         }
         onExited: code => {
+            root.values = [];
             if (code > 0 && code !== 15) {
                 root.available = false;
                 console.warn("CAVA exited", code);

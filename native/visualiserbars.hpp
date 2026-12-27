@@ -19,6 +19,7 @@ class VisualiserBars : public QQuickPaintedItem {
     Q_PROPERTY(qreal spacing READ spacing WRITE setSpacing NOTIFY spacingChanged)
     Q_PROPERTY(qreal centerGap READ centerGap WRITE setCenterGap NOTIFY centerGapChanged)
     Q_PROPERTY(int animationDuration READ animationDuration WRITE setAnimationDuration NOTIFY animationDurationChanged)
+    Q_PROPERTY(bool dotted READ dotted WRITE setDotted NOTIFY dottedChanged)
     Q_PROPERTY(bool settled READ settled NOTIFY settledChanged)
 
     // NOTE(fork): off by default, since the background visualiser wants the spectrum rising from
@@ -61,6 +62,9 @@ public:
     [[nodiscard]] int animationDuration() const;
     void setAnimationDuration(int duration);
 
+    [[nodiscard]] bool dotted() const { return m_dotted; }
+    void setDotted(bool dotted);
+
     [[nodiscard]] bool settled() const;
 
     [[nodiscard]] bool mirrored() const;
@@ -77,6 +81,7 @@ signals:
     void spacingChanged();
     void centerGapChanged();
     void animationDurationChanged();
+    void dottedChanged();
     void settledChanged();
     void mirroredChanged();
     void singleRowChanged();
@@ -96,6 +101,7 @@ private:
     qreal m_spacing = 0.0;
     qreal m_centerGap = 0.2;
     int m_animationDuration = 200;
+    bool m_dotted = false;
     bool m_settled = true;
     bool m_mirrored = false;
     bool m_singleRow = false;

@@ -67,6 +67,8 @@ Singleton {
                 const obj = JSON.parse(text());
                 if (obj.mode !== undefined && !["standalone", "caelestia", "auto"].includes(obj.mode))
                     throw Error("Invalid mode");
+                if (obj.visualiserStyle !== undefined && !["dots", "bars"].includes(obj.visualiserStyle))
+                    throw Error("Invalid visualiserStyle");
                 if (obj.align !== undefined && !["start", "center", "end"].includes(obj.align))
                     throw Error("Invalid alignment");
                 for (const k of Object.keys(obj)) {

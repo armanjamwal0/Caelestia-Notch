@@ -14,3 +14,5 @@ On December 28, 2026, the TimerPane, TimerView, TimerDial and StopwatchView comp
 The December 28 update also adapts MPRIS actions from Novae modules/dashboard/media/Details.qml and MediaSource.qml into a click-open player. The native Downloads service now retires idle part files, monitors resumes, preserves sparse file totals and resets speed sampling on truncation.
 
 The December 28 desktop integration update adds a right-click toggle for the shelf, individual tile removal by right-click, and a dashboard hover handoff through Caelestia’s drawers IPC.
+
+The December 28 visualizer update extends Novae’s VisualiserBars renderer with a dotted style, click switching and direct sampling of quiet CAVA levels. The original mirrored bars remain selectable.

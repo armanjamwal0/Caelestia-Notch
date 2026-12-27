@@ -13,9 +13,6 @@ Item {
     signal mediaPressed
     signal clockPressed
 
-    // Set by the Wrapper: whether cava has a real level to draw yet (see cavaWarm there), and
-    // whether what is playing is the in-shell player rather than an MPRIS one
-    property bool cavaWarm
     // What to show: the playing track (cover, title, visualiser) and/or the clock
     property bool showMedia: true
     property bool showClock
@@ -101,9 +98,6 @@ Item {
     // What the pill is sized by: the activity while it has one, the standing content otherwise
     readonly property Item currentContent: root.activityHeld ? activityLoader : standing
 
-    // Drives the placeholder pattern below; only ticks while that pattern is actually on screen
-    property real placeholderPhase
-
     // The bars are drawn as one row across the full width of the visualiser box (see singleRow
     // below), so the count has to follow the size of the pill: more than this and they come out
     // narrower than the gaps between them
@@ -123,23 +117,7 @@ Item {
             let peak = 0;
             for (let j = start; j < end && j < values.length; j++)
                 peak = Math.max(peak, values[j]);
-            bars.push(peak);
-        }
-        return bars;
-    }
-
-    // Stands in for the spectrum until cava has a level to report, so the first pill of a session
-    // (where cava is starting cold and its autosensitivity takes about a second to ramp the bars
-    // up from nothing) shows a moving equaliser rather than an empty box. Two detuned waves per
-    // bar, under an envelope that lifts the middle bars, so it reads as a spectrum rather than a
-    // row of pulsing dots. Runs 0.25 to 0.65, the height range the real bars hand over in, so the
-    // swap does not read as a jump.
-    function placeholderSpectrum(count: int): var {
-        const bars = [];
-        for (let i = 0; i < count; i++) {
-            const envelope = 0.55 + 0.45 * (1 - Math.abs((i + 0.5) / count * 2 - 1));
-            const wave = 0.5 + 0.32 * Math.sin(root.placeholderPhase * (1 + i * 0.19) + i * 1.7) + 0.18 * Math.sin(root.placeholderPhase * (2.2 + i * 0.11) + i * 0.7);
-            bars.push(0.25 + 0.4 * envelope * wave);
+            bars.push(Math.max(0.12, peak));
         }
         return bars;
     }
@@ -461,6 +439,14 @@ Item {
 
                 VisualiserBars {
                     id: bars
+                    objectName: "musicVisualiser"
+                    dotted: Audio.style === "dots"
+                    HoverHandler {
+                        cursorShape: Qt.PointingHandCursor
+                    }
+                    TapHandler {
+                        onTapped: Audio.toggleStyle()
+                    }
 
                     anchors.fill: parent
 
@@ -507,9 +493,8 @@ Item {
                             return;
                         }
 
-                        if (!root.cavaWarm)
-                            root.placeholderPhase += dt * 4;
-                        root.spectrum = root.cavaWarm ? root.sampleSpectrum(Audio.values, root.barCount) : root.placeholderSpectrum(root.barCount);
+                        if (Audio.values.length)
+                            root.spectrum = root.sampleSpectrum(Audio.values, root.barCount);
                         if (!bars.settled)
                             bars.advance(dt);
                     }

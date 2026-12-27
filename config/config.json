@@ -24,6 +24,7 @@
     "notifDuration": 5000,
     "notifsTakeOver": true,
     "showPolkit": true,
+    "visualiserStyle": "dots",
     "notchVisualiserOnBattery": false,
     "mode": "auto",
     "buildWatcher": false
