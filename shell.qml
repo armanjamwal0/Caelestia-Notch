@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.services
 import qs.modules.notch
@@ -72,6 +73,16 @@ ShellRoot {
             WlrLayershell.namespace: "caelestia-notch"
             WlrLayershell.layer: island.fullscreenShelf ? WlrLayer.Overlay : WlrLayer.Top
             WlrLayershell.keyboardFocus: island.controlsOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            // Hyprland clears this grab on an outside click. Release it during
+            // outbound file drags so other applications can receive the drop.
+            HyprlandFocusGrab {
+                windows: [win]
+                active: island.controlsOpen && !Shelf.draggingOut
+                onCleared: {
+                    if (!Shelf.draggingOut)
+                        island.controlMode = -1;
+                }
+            }
             implicitHeight: island.controlsOpen ? island.controls.y + island.controls.height + 12 : Math.ceil(island.insetTop + Math.max(1, island.bodyHeight) + 32)
             // Inscribe a capsule in the visible surface. Shadows, shoulders and the rest
             // of this layer surface pass through to the window underneath.
@@ -80,6 +91,20 @@ ShellRoot {
             readonly property int endX: Math.floor(island.bodyX + island.span) - 1
             readonly property int startY: Math.ceil(island.bodyY) + 1
             mask: Region {
+                // Include the straight edges of the panel in the grab, keeping
+                // the transparent corners outside the input area.
+                Region {
+                    x: island.controls.x + 24
+                    y: island.controls.y
+                    width: island.controlsOpen ? island.controls.width - 48 : 0
+                    height: island.controlsOpen ? island.controls.height : 0
+                }
+                Region {
+                    x: island.controls.x
+                    y: island.controls.y + 24
+                    width: island.controlsOpen ? island.controls.width : 0
+                    height: island.controlsOpen ? island.controls.height - 48 : 0
+                }
                 Region {
                     x: island.controls.x + 8
                     y: island.controls.y + 8

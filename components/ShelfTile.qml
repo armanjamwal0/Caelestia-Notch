@@ -13,6 +13,7 @@ Item {
 
     required property var item
     // The name under the tile, where there is room for one
+    signal copyRequested
     property bool showName
     property real size: 40
 
@@ -61,6 +62,12 @@ Item {
         radius: Tokens.rounding.small
         color: root.hovered ? Colours.palette.surfaceContainerHighest : "transparent"
         clip: true
+
+        TapHandler {
+            enabled: root.showName
+            acceptedButtons: Qt.LeftButton
+            onTapped: root.copyRequested()
+        }
 
         // A picture is shown as itself; anything else, or a picture that would not load, as a glyph
         Image {

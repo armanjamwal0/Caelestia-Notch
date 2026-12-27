@@ -31,13 +31,23 @@ Singleton {
         printErrors: false
         onPathChanged: root.palette = root.fallback
         onFileChanged: reload()
-        onLoaded: {
-            const colours = JSON.parse(text()).colours;
+        onLoaded: root.applyScheme(text())
+    }
+    function applyScheme(raw) {
+        try {
+            const colours = JSON.parse(raw).colours;
+            if (!colours || typeof colours !== "object" || !colours.surface || !colours.primary)
+                throw Error("Missing surface or primary");
             const next = Object.assign({}, root.fallback);
             for (const key in next)
-                if (colours?.[key])
+                if (colours[key] !== undefined) {
+                    if (typeof colours[key] !== "string" || !/^#?[0-9a-f]{6}([0-9a-f]{2})?$/i.test(colours[key]))
+                        throw Error("Invalid colour " + key);
                     next[key] = "#" + colours[key].replace(/^#/, "");
+                }
             root.palette = next;
+        } catch (e) {
+            console.warn("Keeping previous Caelestia colours", e);
         }
     }
 }

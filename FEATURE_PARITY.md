@@ -12,6 +12,7 @@ Status applies to this port, not upstream. An automated state test does not esta
 | Player switching and joined controls | Partially implemented | QtTest exercised cycle and Auto with test sources. KDE Connect requires a player exposed over MPRIS. Shader joins need visual review across displays. |
 | Charger and Bluetooth connection indicators | Partially implemented | Offscreen tests exercised event handling and expiry. Physical transitions still need verification. |
 | Album artwork, visualizer and battery controls | Partially implemented | Native dots and bars, switching and pause tested offscreen. Live CAVA frames verified separately. Full playback on hardware and rotating artwork fidelity remain unverified. |
+| Expanded Music, Timer, Files and Devices tabs | Partially implemented | All four rendered at 1.2 scale. Live music metadata and UPower confirmed. Timestamped lyrics use local files. Bluetooth hardware and external file pasting need verification. |
 | Artwork playback panel | Partially implemented | QtTest checked previous, next, play, seek, shuffle, repeat and disabled controls against a local test double. Real player behavior depends on MPRIS capabilities. |
 | Internal library player and dashboard media tab | Blocked by an upstream dependency | No shared local player or tab-selection interface. Compact hover uses the current Pill.qml title expansion. |
 | Countdown, stopwatch, elapsed time and simultaneous progress rings | Implemented and tested | IPC and state tests with both running, rendered rings and reset. Alarm output and laps need manual verification. |
@@ -33,7 +34,8 @@ Status applies to this port, not upstream. An automated state test does not esta
 | Dashboard and launcher suppression | Partially implemented | Dashboard hover uses Caelestia IPC. Full per-screen state and launcher suppression require the optional bridge. Existing sidebar and launcher remain host-owned. |
 | Standalone entry and fractional scaling | Implemented and tested | Launched on one Fedora Wayland output at 1.2 scale. Other scale factors and precise input boundaries need review. |
 | Configuration and reload | Partially implemented | Defaults from NotchConfig and battery preferences. Live enabled changes passed on Wayland. Disable and re-enable state transitions passed offscreen. No Nexus UI, showPolkit is inert. |
-| Per-user installation, reinstall, doctor, removal and XDG autostart file | Implemented and tested | Temporary home installation test. Session autostart execution unverified. |
+| Per-user installation, reinstall, doctor, removal and XDG autostart file | Implemented and tested | Temporary home installation test including rollback. |
+| Hyprland systemd login startup | Partially implemented | Unit validation and simulated enable/disable tested. Full logout and login pending. |
 | System-wide install and update | Implemented but untested | No system writes or remote updates performed. |
 | CLI lifecycle | Implemented and tested | Start, duplicate prevention, status, reload, restart, live JSON change, toggle off and scoped shutdown passed on Wayland. |
 | Performance and animation fidelity | Partially implemented | Visibility and power gating implemented. A short standalone sample is recorded in docs/TESTING.md. No sustained frame-time or GPU benchmark. |

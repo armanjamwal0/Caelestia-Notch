@@ -580,7 +580,7 @@ Item {
         Layout.alignment: Qt.AlignVCenter
         Layout.preferredWidth: root.coverSize
         Layout.preferredHeight: root.coverSize
-        source: Players.getArtUrl(Players.recentPlayer)
+        source: Players.artwork
         // Turns only while the pill is allowed to animate (the same rule as the visualiser): a rotating shape
         // inside two effect layers redraws every frame, which was most of what music cost in the notch
         spinning: root.live && ((Players.recentPlayer?.isPlaying ?? false))

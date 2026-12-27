@@ -30,7 +30,7 @@ Item {
     readonly property bool controlsOpen: controlMode >= 0 && active
     readonly property alias controls: panel
     function showControls(mode) {
-        if ((mode === -1 && controlsOpen && !mediaOpen) || (mode === 2 && mediaOpen))
+        if ((mode === -1 && controlsOpen && controlMode < 2) || (mode === 2 && mediaOpen))
             controlMode = -1;
         else
             controlMode = mode >= 0 ? mode : (!CountdownTimer.active && Stopwatch.active ? 1 : 0);
@@ -182,32 +182,73 @@ Item {
         id: panel
         x: Math.round(Math.max(area.x, Math.min(area.x + area.width - width, root.bodyX + (root.span - width) / 2)))
         y: Math.ceil(root.bodyY + root.bodyHeight)
-        width: Math.min(340, area.width)
-        height: root.mediaOpen ? content.implicitHeight + 2 * Tokens.padding.large : 408
+        readonly property bool timing: root.controlMode === 0 || root.controlMode === 1
+        width: Math.min(timing ? 360 : 540, area.width)
+        height: content.y + (timing ? 376 : content.implicitHeight) + Tokens.padding.large
         visible: root.controlsOpen
         focus: visible
         Keys.onEscapePressed: root.controlMode = -1
-        Component {
-            id: media
-            MediaPane {
-                player: Players.recentPlayer
-                onCloseRequested: root.controlMode = -1
+        Loader {
+            anchors.fill: parent
+            active: root.controlsOpen && !!Players.recentPlayer
+            sourceComponent: AlbumBackdrop {
+                artwork: Players.artwork
             }
+        }
+        PanelTabs {
+            id: tabs
+            x: Tokens.padding.large
+            y: Tokens.padding.medium
+            width: parent.width - 2 * x
+            mode: root.controlMode
+            onChosen: mode => root.controlMode = mode
+        }
+        Rectangle {
+            y: tabs.y + tabs.height + 8
+            x: tabs.x
+            width: tabs.width
+            height: 1
+            color: Qt.alpha(Colours.palette.outlineVariant, 0.6)
         }
         Loader {
             id: content
-            anchors.fill: parent
-            anchors.margins: Tokens.padding.large
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: tabs.y + tabs.height + 20
+            width: panel.timing ? Math.min(tabs.width, 308) : tabs.width
+            height: panel.timing ? 376 : implicitHeight
             active: root.controlsOpen
             focus: true
-            sourceComponent: root.mediaOpen ? media : clocks
+            sourceComponent: panel.timing ? clocks : root.mediaOpen ? (Players.recentPlayer ? media : emptyMusic) : root.controlMode === 3 ? files : devices
+        }
+        Component {
+            id: media
+            MediaPane { player: Players.recentPlayer }
+        }
+        Component {
+            id: emptyMusic
+            Text {
+                verticalAlignment: Text.AlignVCenter
+                horizontalAlignment: Text.AlignHCenter
+                topPadding: 36
+                bottomPadding: 36
+                text: qsTr("Play media to see controls here")
+                font: Tokens.font.label.medium
+                color: Colours.palette.onSurfaceVariant
+            }
+        }
+        Component {
+            id: files
+            FilesPane {}
+        }
+        Component {
+            id: devices
+            DevicesPane {}
         }
         Component {
             id: clocks
             TimerPane {
                 mode: root.controlMode
                 onSwitchMode: index => root.controlMode = index
-                onCloseRequested: root.controlMode = -1
             }
         }
     }

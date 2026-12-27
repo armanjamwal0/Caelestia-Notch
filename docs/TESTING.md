@@ -9,6 +9,7 @@ Build locally with `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release` and `cmake -
 | `./tests/offscreen.sh Controls` | Uses QtTest mouse events to open the timer, set the dial, start both clocks, close without stopping and reveal the shelf. |
 | `./tests/offscreen.sh DownloadsTest` | Uses real temporary files to test inactivity, resuming, progress near completion, concurrent downloads and renames. |
 | `./tests/offscreen.sh VisualiserTest` | Checks quiet and loud inputs, clicks between dots and bars, compares rendered PNGs and checks pause behavior. |
+| `./tests/offscreen.sh PanelTest` | Clicks through all four tabs, checks shelf layout, simulated accessory levels and a local LRC timing fixture. |
 | `./tests/offscreen.sh DevicesTest` | Checks power changes, Bluetooth event queuing, expiry and explicit fullscreen shelf visibility with isolated inputs. |
 | `python3 tests/players.py` | Starts a private session bus with three test MPRIS services. Requires dbus-run-session, Python D-Bus and PyGObject. |
 | `./tests/offscreen.sh MediaTest` | Exercises the Novae media controls with QtTest and a local player double, without controlling the desktop player. |
@@ -16,6 +17,8 @@ Build locally with `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release` and `cmake -
 | `./tests/cli.sh` | Starts a separate temporary launcher in the current session, samples resource use and checks commands and persistence. |
 
 Only run the two session tests when a temporary second notch is acceptable. They do not edit the active desktop. Logs and captures from these tests can contain media titles or local file names. Do not publish them without checking their contents.
+
+Run `./tests/check.sh` for shell syntax, default JSON, simulated Caelestia IPC changes, isolated installation and eight offscreen QML suites. The installer tests use a mock systemd manager and verify migration from XDG startup, rollback and uninstall. A real logout and login is a separate desktop test.
 
 ## Reproduction checklist
 
@@ -35,7 +38,7 @@ Only run the two session tests when a temporary second notch is acceptable. They
 
 **Notifications stay in the corner.** This is expected until the host bridge is installed in a compatible user-owned checkout and notifApps contains a matching substring. Do not launch another notification daemon.
 
-**No autostart.** Check whether the session runs XDG desktop autostart entries. A race with Caelestia can select standalone mode. Set mode explicitly or launch after the shell.
+**No autostart.** Check [the installed login method](CAELESTIA.md#4-automatic-startup). For systemd inspect `journalctl --user -u caelestia-notch.service -b`. For XDG check that the session runs desktop entries.
 
 **Measuring performance.** Find the exact process with `qs list -p "$HOME/.local/share/caelestia-notch/shell.qml"` (adjust for XDG_DATA_HOME). Use pidstat for idle and active CPU and RSS over a representative interval. Sample helpers separately. Use the Qt scene graph timing categories when profiling animation. A short process sample is not a frame-time benchmark.
 
@@ -48,3 +51,9 @@ The final temporary CLI run started twice with one instance, reloaded, restarted
 A five-second sample during the final CLI run used standalone mode with standing music and download display disabled. The main Quickshell process rose from 192 to 199 CPU ticks at 100 ticks per second, about 1.4% of one core. RSS went from 157,860 to 157,876 KiB (about 154 MiB). This short sample started three seconds after launch and excludes helper processes. RSS can include shared libraries. These figures do not characterize steady-state battery use, full-feature usage or animation frame timing.
 
 On a single Hyprland output at scale 1.2, the installed notch passed both dashboard paths on an empty workspace. A pointer dwell on the upper lip and a separate movement to the screen edge above the clock each changed Caelestia's drawers isOpen dashboard response from 0 to 1. It stayed at 1 through the island and into the drawer and returned to 0 on leaving. Fullscreen suppressed both paths. Multiple outputs remain unverified. The Controls offscreen test covers right-click shelf opening, hiding with two entries, reopening and removal of one tile.
+
+## Outside-click dismissal
+
+On Hyprland, open the clock, start the stopwatch and switch tabs. Clicking inside the panel should leave it open. Click an application or empty desktop area outside the island. The panel should collapse and the stopwatch should continue. Reopen it and repeat with Music, Files and Devices. Check that Escape works and that dragging a file to another application still permits a drop.
+
+Run `./tests/artwork.sh` in a Wayland session with ImageMagick installed to exercise the album background. The temporary click-through surface stays open at a fixed size. The test changes the artwork URL, replaces an image at the same local path, then removes the source. It checks the rendered colours without pointer input or changing the desktop player.

@@ -1,0 +1,13 @@
+# Managed by Caelestia-Notch
+[Unit]
+Description=Caelestia-Notch for Hyprland
+PartOf=hyprland-session.target
+After=graphical-session-pre.target
+
+[Service]
+Type=exec
+Environment=CN_LOGIN=1
+ExecStart="%h/.local/bin/caelestia-notch" start
+
+[Install]
+WantedBy=hyprland-session.target

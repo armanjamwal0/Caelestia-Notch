@@ -4,6 +4,19 @@ An independent Quickshell port of the [Novae notch](https://github.com/novae-dot
 
 **[Install alongside Caelestia](docs/CAELESTIA.md)** · [Mouse controls](#mouse-controls) · [Configuration](#configuration-and-integrations) · [Troubleshooting](docs/TESTING.md#common-problems)
 
+![Music controls with album art and a circular visualizer](docs/images/music.png)
+
+<details>
+<summary>Timer, file shelf and connected devices</summary>
+
+![Timer panel](docs/images/timer.png)
+![File shelf](docs/images/files.png)
+![Devices panel](docs/images/devices.png)
+
+</details>
+
+Screenshots show the QML panels rendered with sample data. [Maintenance and recovery guide](docs/MAINTENANCE.md)
+
 ## Features
 
 | Activity | How to use it |
@@ -39,9 +52,20 @@ caelestia-notch doctor
 caelestia-notch start
 ```
 
-The installer prints the absolute launcher path if ~/.local/bin is outside PATH. The default installs under XDG_DATA_HOME/caelestia-notch with a symlink in ~/.local/bin. Start with no arguments for the same result. Use `./install.sh --autostart` for an XDG autostart entry where supported. For a bare Hyprland session without an XDG autostart runner, use your existing session startup facility to run `caelestia-notch start` once after Caelestia. No Hyprland files are edited.
+**Starts automatically at login.** A per-user install enables a systemd service with an active Hyprland session target, or installs an XDG autostart entry otherwise. Start once for the current session. For a manual setup use `./install.sh --no-autostart`. [Check your startup method](docs/CAELESTIA.md#4-automatic-startup). Hyprland configuration stays untouched.
+
+The launcher is in `~/.local/bin` and the app lives under `$XDG_DATA_HOME/caelestia-notch` (normally `~/.local/share/caelestia-notch`).
 
 For all users, run `sudo ./install.sh --system` from a trusted checkout. This builds in the checkout and installs under /usr/local. Combine with --autostart for /etc/xdg/autostart. Run the application as the logged-in user. Choose one installation scope.
+
+## Expanded island
+
+Click the clock or cover art, then use the icons at the top to move between Music, Timer, Files and Devices. Click outside the island or press Escape to collapse the panel. Playback and timers continue. Music, Timer, Stopwatch, Files and Devices share one softly blurred background from the selected player’s album cover. Missing artwork leaves the normal Caelestia colours visible. No desktop blur rule is required.
+
+* **Music** shows the cover, title, artist, source selector, elapsed and remaining time and player-supported controls. For optional synchronized lyrics, supply a local timestamped LRC file under `~/.config/caelestia-notch/lyrics/Artist - Title.lrc`. Use the exact artist and title reported by the player. Replace slashes and backslashes with underscores. Use `Title.lrc` when the artist is missing. Reopen Music after adding a file. A lyrics icon appears for a matching file with valid timestamps when the player reports position. No lyrics service is contacted.
+* **Timer** includes the countdown and stopwatch. Switching panels leaves both running.
+* **Files** shows the saved shelf with image thumbnails, file names and drag targets. Click a tile icon to copy its file URI with optional `wl-copy` from wl-clipboard. Paste support depends on the target app. Right-click removes the reference. The notch does not read clipboard history or send files to a phone.
+* **Devices** shows the laptop and connected Bluetooth accessories. Battery meters appear only when UPower or BlueZ supplies a level. KDE Connect media players appear in Music independently of Bluetooth pairing.
 
 ## Mouse controls
 
@@ -51,7 +75,7 @@ Click **album artwork** to open playback controls for the displayed player. Use 
 
 With two or more available players, use the arrows beside the source name to choose which one the notch displays and controls. **Auto** follows active playback again. Manual selection lasts until you choose Auto, the player disappears or the notch restarts. Selecting a source does not start, pause or transfer playback. Spotify, Brave and phones exposed by KDE Connect need to appear as MPRIS players. Audio playing only on a phone will not drive the computer’s local CAVA visualizer.
 
-Click either activity ring to reopen its controls. Click the clock again or use the close button to dismiss the panel while timing continues. Right-click the clock to open the file shelf. Right-click it again to hide the shelf and keep its contents. Right-click an individual tile to remove just its reference. The original file stays in place. You can also drop files directly onto the visible notch.
+Click either activity ring to reopen its controls. Click the clock again or press Escape to dismiss the panel while timing continues. Right-click the clock to open the file shelf. Right-click it again to hide the shelf and keep its contents. Right-click an individual tile to remove just its reference. The original file stays in place. You can also drop files directly onto the visible notch.
 
 When the island is hidden, search for **Notch File Shelf** in your application launcher while the notch is running. This temporarily reveals the shelf even over fullscreen. Point at the shelf to keep it open. It retracts five seconds after you leave on a fullscreen workspace. A drag alone cannot reveal a hidden surface. If the launcher is inaccessible in fullscreen, see the [optional shortcut](docs/CAELESTIA.md#fullscreen-shelf).
 
@@ -59,7 +83,7 @@ In Caelestia mode, hover over the top quarter of the island briefly to open the 
 
 ## Music visualizer
 
-Install `cava` and restart the notch once if it was already running. Play a track in an MPRIS player on a visible workspace. Click the animation next to the clock to switch between **dots** and **bars** for the current session. Both styles use the same live audio levels. Clicking the artwork opens playback controls.
+Install `cava` and restart the notch once if it was already running. Play a track in an MPRIS player on a visible workspace. Click the animation next to the clock to switch between **dots** and **bars** for the current session. Both styles use the same live audio levels. The expanded Music panel uses that same CAVA feed for a ring of bars around the artwork. Its header shows the laptop battery icon, percentage and a bolt while charging. Clicking the artwork opens playback controls.
 
 To keep your preferred style after restart, set `visualiserStyle` to `"dots"` (default) or `"bars"` in `~/.config/caelestia-notch/config.json`. For continuous playback animation on battery, merge these keys into the existing JSON object.
 
@@ -116,6 +140,6 @@ Edit **~/.config/caelestia-notch/config.json** or the equivalent XDG_CONFIG_HOME
 
 ## Updates and removal
 
-Stop the running instance before replacing native libraries. Run `./update.sh` from a checkout with a configured upstream for a fast-forward pull and reinstall, then start again. Use `./install.sh` directly to rebuild local edits. Run `./uninstall.sh` from the checkout to remove the managed app and its autostart entry. Use the same --system flag for a system install and stop each user instance first. Settings and state are preserved.
+The installer keeps the previous managed build for `./rollback.sh`. See [maintenance and recovery](docs/MAINTENANCE.md) before updating. Stop the running instance before replacing native libraries. Run `./update.sh` from a checkout with a configured upstream for a fast-forward pull and reinstall, then start again. Use `./install.sh` directly to rebuild local edits. Run `./uninstall.sh` from the checkout to remove the managed app and its autostart entry. Use the same --system flag for a system install and stop each user instance first. Settings and state are preserved.
 
 See [troubleshooting and tests](docs/TESTING.md), [dependency map](docs/DEPENDENCIES.md), [attribution](ATTRIBUTION.md), [GPLv3](LICENSE) and the [upstream demo](https://cykler.dev/caelestia/demos/notch).

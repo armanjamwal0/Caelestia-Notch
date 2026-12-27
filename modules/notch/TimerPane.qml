@@ -9,7 +9,6 @@ import qs.services
 ColumnLayout {
     id: root
     property int mode: 0
-    signal closeRequested
     signal switchMode(int index)
     spacing: Tokens.spacing.medium
 
@@ -29,11 +28,6 @@ ColumnLayout {
                     root.switchMode(index);
                 }
             }
-        }
-        IconButton {
-            icon: "close"
-            padding: Tokens.padding.small
-            onClicked: root.closeRequested()
         }
     }
 

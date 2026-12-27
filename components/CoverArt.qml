@@ -73,6 +73,7 @@ Item {
         Image {
             id: image
             anchors.fill: parent
+            cache: !source.toString().startsWith("file:")
             asynchronous: true
             sourceSize: Qt.size(96, 96)
             fillMode: Image.PreserveAspectCrop

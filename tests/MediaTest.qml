@@ -8,7 +8,7 @@ import qs.modules.notch
 ShellRoot {
     Window {
         width: 420
-        height: 250
+        height: 360
         visible: true
         TestEvent {
             id: input
@@ -48,7 +48,7 @@ ShellRoot {
         }
         PlayerPicker {
             id: selector
-            y: 196
+            y: 270
             width: 308
             sources: [{identity:"Spotify"}, {identity:"Brave"}, {identity:"Phone",dbusName:"org.mpris.MediaPlayer2.kdeconnect"}]
             current: sources[0]

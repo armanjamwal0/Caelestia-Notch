@@ -45,7 +45,7 @@ ShellRoot {
                 }
             }
             function click(x, y) {
-                input.mouseClick(island.controls, x, y, Qt.LeftButton, Qt.NoModifier, 10);
+                input.mouseClick(island.controls, x + 10, y + 52, Qt.LeftButton, Qt.NoModifier, 10);
             }
             onTriggered: {
                 switch (step++) {
@@ -82,7 +82,7 @@ ShellRoot {
                     break;
                 case 7:
                     check(Stopwatch.running, "start stopwatch");
-                    click(303, 34);
+                    input.keyClick(Qt.Key_Escape, Qt.NoModifier, 10);
                     break;
                 case 8:
                     check(!island.controlsOpen && Stopwatch.running && CountdownTimer.running, "close leaves both running");

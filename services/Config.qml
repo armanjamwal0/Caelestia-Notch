@@ -86,6 +86,28 @@ Singleton {
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        onLoaded: root.desktop = JSON.parse(text())
+        onLoaded: root.applyDesktop(text())
+    }
+    function applyDesktop(raw) {
+        try {
+            const next = JSON.parse(raw);
+            if (!next || typeof next !== "object" || Array.isArray(next))
+                throw Error("Invalid shell configuration");
+            const pos = next.bar?.position ?? "left";
+            if (!(typeof pos === "string" && ["left", "right", "top", "bottom"].includes(pos.toLowerCase())) &&
+                !(Number.isInteger(pos) && pos >= 0 && pos < 4))
+                throw Error("Unknown bar position");
+            if (next.bar?.entries !== undefined && (!Array.isArray(next.bar.entries) || next.bar.entries.some(e => !e || typeof e.id !== "string")))
+                throw Error("Unknown bar entries");
+            for (const value of [next.bar?.sizes?.innerWidth, next.border?.thickness, next.appearance?.font?.scale])
+                if (value !== undefined && (!Number.isFinite(value) || value < 0))
+                    throw Error("Unsupported shell size");
+            const family = next.appearance?.font?.family?.sans;
+            if (family !== undefined && typeof family !== "string")
+                throw Error("Unsupported shell font");
+            root.desktop = next;
+        } catch (e) {
+            console.warn("Keeping previous Caelestia layout", e);
+        }
     }
 }

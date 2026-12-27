@@ -18,3 +18,7 @@ The December 28 desktop integration update adds a right-click toggle for the she
 The December 28 visualizer update extends Novae’s VisualiserBars renderer with a dotted style, click switching and direct sampling of quiet CAVA levels. The original mirrored bars remain selectable.
 
 Additional local changes on December 28 extend the player service with manual MPRIS selection, join playback and timer controls to the existing blob renderer, show temporary UPower and Bluetooth events, and allow an explicit shelf request over fullscreen. The launcher entry invokes the existing shelf IPC.
+
+The expanded panel update adds a shared tab strip, a local LRC reader, a Bluetooth and laptop battery view, file grid and copy action. It reuses the adapted Novae artwork, file tiles and power indicator components.
+
+The radial album visualizer adapts the layout of Caelestia’s modules/dashboard/media/CoverVisualiser.qml for the local cover mask and shared CAVA stream. The panel header uses a battery meter with UPower charge state.

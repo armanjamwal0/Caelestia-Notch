@@ -174,6 +174,21 @@ Singleton {
         return (player.dbusName ?? "").toLowerCase().includes("kdeconnect") && !identity.toLowerCase().includes("kde connect") ? "KDE Connect · " + identity : identity;
     }
 
+    // One artwork source for every cover and the expanded background.
+    // Coalesce metadata changes and also handle players that rewrite one file.
+    readonly property string artUrl: getArtUrl(recentPlayer)
+    property string artwork: ""
+    onArtUrlChanged: Qt.callLater(refreshArtwork)
+    function refreshArtwork(): void {
+        artwork = artUrl;
+    }
+    function refreshTrackArt(): void {
+        if (artwork === artUrl && (artUrl.startsWith("file:") || artUrl.startsWith("/")))
+            artwork = "";
+        Qt.callLater(refreshArtwork);
+    }
+    onRecentPlayerChanged: Qt.callLater(refreshTrackArt)
+
     function getArtUrl(player: MprisPlayer): string {
         if (!player)
             return "";
@@ -214,6 +229,7 @@ Singleton {
 
     Connections {
         function onPostTrackChanged(): void {
+            Qt.callLater(root.refreshTrackArt);
             root.maybeNotifyTrackChanged();
         }
 

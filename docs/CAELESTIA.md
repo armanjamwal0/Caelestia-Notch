@@ -55,9 +55,14 @@ If your launcher is unavailable during fullscreen, you can optionally assign a f
 hl.bind("SUPER + SHIFT + D", hl.dsp.exec_cmd("caelestia-notch ipc shelf peek"))
 ```
 
-## 4. Start automatically if desired
+## 4. Automatic startup
 
-Use one startup method. For sessions that run XDG autostart entries, use `./install.sh --autostart` **instead of** the install command in step 2. If already installed, stop the notch before reinstalling. For sessions without XDG autostart, add `caelestia-notch start` to your existing session startup mechanism after Caelestia is ready. The installer does not edit Hyprland startup files.
+Per-user installs enable login startup by default. Run `caelestia-notch doctor` to see which method is installed.
+
+- With an active `hyprland-session.target`, systemd starts the notch on each Hyprland login. Check with `systemctl --user is-enabled caelestia-notch.service`.
+- Otherwise the installer writes an XDG desktop entry. A session without an XDG runner or the systemd target needs its own startup command, `caelestia-notch start`, after Caelestia.
+
+Use only one method. Remove any duplicate startup command you previously added yourself. Stopping the notch leaves login startup enabled. To turn it off, stop the notch and reinstall with `./install.sh --no-autostart`. Include that flag on future updates too.
 
 ## 5. Adjust preferences
 
@@ -79,7 +84,7 @@ Changes reload automatically. See [every default](../config/config.json). For in
 
 ## Update or remove
 
-From the cloned directory, finish any timers, then run the following to update.
+See [maintenance and rollback](MAINTENANCE.md) for compatibility checks. From the cloned directory, finish any timers, then run the following to update.
 
 ```sh
 caelestia-notch stop
