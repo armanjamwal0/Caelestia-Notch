@@ -1,0 +1,75 @@
+# Use Caelestia-Notch with Caelestia Shell
+
+Run the notch as a second Quickshell process in your existing Hyprland session. Keep your current Caelestia bar, launcher and dashboard. The installer leaves your Caelestia and Hyprland configuration files alone.
+
+## 1. Prepare your session
+
+Start Caelestia normally. Check the [build dependencies for your distribution](../README.md#build-and-install). The native renderer needs the Qt development files matching your Quickshell installation. Install Material Symbols Rounded for icons.
+
+Run these checks in a terminal inside Hyprland.
+
+```sh
+qs list
+qs ipc -c caelestia call drawers isOpen dashboard
+```
+
+The second command should print `0` for closed or `1` for open. If it fails, check that Caelestia is running under the configuration name `caelestia`. The notch can still run standalone.
+
+## 2. Install and start
+
+```sh
+git clone https://github.com/armanjamwal0/Caelestia-Notch.git
+cd Caelestia-Notch
+./install.sh
+export PATH="$HOME/.local/bin:$PATH"
+caelestia-notch doctor
+caelestia-notch start
+caelestia-notch status
+```
+
+The default installation is per user. If your terminal cannot find the launcher in a new session, use `~/.local/bin/caelestia-notch` or add that directory to your shell’s PATH.
+
+Look for `"mode":"caelestia"` and `"enabled":true` in the status output. Auto mode checks for Caelestia’s drawers interface at startup. If Caelestia started later, run `caelestia-notch restart` after finishing any active timers.
+
+## 3. Try it without more commands
+
+1. Switch to an empty workspace and look at the top centre. Fullscreen hides the island. Tiled windows can hide the clock with a side bar or an active-window label.
+2. Hover briefly over the top quarter of the island. Move down into the dashboard and away to dismiss it. This follows Caelestia’s dashboard hover setting.
+3. Click the clock lower down. Set a timer, press **Start**, then close the panel. Click the activity ring to return.
+4. Right-click the clock, drop a local file onto the shelf and right-click the clock again to hide it. Reopen it to find your file. Right-click the tile to remove its reference. The source file stays in place.
+5. Play a track in an MPRIS player and click its artwork. See [all features](../README.md#features) for other activities and requirements.
+
+## 4. Start automatically if desired
+
+Use one startup method. For sessions that run XDG autostart entries, use `./install.sh --autostart` **instead of** the install command in step 2. If already installed, stop the notch before reinstalling. For sessions without XDG autostart, add `caelestia-notch start` to your existing session startup mechanism after Caelestia is ready. The installer does not edit Hyprland startup files.
+
+## 5. Adjust preferences
+
+Edit `~/.config/caelestia-notch/config.json` in your preferred text editor. With a custom XDG_CONFIG_HOME, use its `caelestia-notch` directory. Merge the keys you want into the existing JSON object. This example keeps the clock and music visible where workspace rules allow and pauses the standing visualizer on battery.
+
+```json
+{
+  "mode": "auto",
+  "align": "center",
+  "compact": true,
+  "showClock": true,
+  "showMusic": true,
+  "notchVisualiserOnBattery": false
+}
+```
+
+Changes reload automatically. See [every default](../config/config.json). For independent use set `mode` to `standalone`. To forward notifications or synchronize per-monitor drawer state, read the [optional bridge instructions](INTEGRATION.md). Ordinary dashboard hover works without the bridge.
+
+## Update or remove
+
+From the cloned directory, finish any timers, then run the following to update.
+
+```sh
+caelestia-notch stop
+./update.sh
+caelestia-notch start
+```
+
+To uninstall, run `caelestia-notch stop` followed by `./uninstall.sh`. Remove any startup command you added manually. Settings and saved shelf references remain in your XDG configuration and state directories. No other Quickshell process needs to be stopped.
+
+See [troubleshooting](TESTING.md#common-problems) for missing icons, build errors and activity detection.

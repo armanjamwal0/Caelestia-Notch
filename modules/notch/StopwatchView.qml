@@ -1,0 +1,169 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Layouts
+import qs.components
+import qs.services
+
+// NOTE(fork): the stopwatch (see services/Stopwatch.qml), counting up in hundredths with laps.
+// One button under the reading, with the second one beside it being whichever of lap and reset
+// makes sense at the time - lap while it runs, reset once it has stopped.
+Item {
+    id: root
+    property bool counted: false
+    function trackDetail() {
+        if (counted === visible)
+            return;
+        counted = visible;
+        Stopwatch.detailUsers += counted ? 1 : -1;
+    }
+    Component.onCompleted: trackDetail()
+    onVisibleChanged: trackDetail()
+    Component.onDestruction: if (counted)
+        Stopwatch.detailUsers--
+
+    readonly property string statusText: {
+        if (Stopwatch.running)
+            return qsTr("Running");
+        if (Stopwatch.active)
+            return qsTr("Stopped");
+        return qsTr("Ready to start");
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+
+        spacing: Tokens.spacing.medium
+
+        // The reading, in the monospaced face: hundredths change too fast for a proportional one,
+        // where every digit that comes and goes shifts everything beside it
+        Text {
+            Layout.fillWidth: true
+            Layout.topMargin: 32
+
+            horizontalAlignment: Text.AlignHCenter
+            text: Stopwatch.display
+            color: Stopwatch.running ? Colours.palette.primary : Colours.palette.onSurface
+            font: Tokens.face(22, Font.Bold)
+
+            Behavior on color {
+                CAnim {}
+            }
+        }
+
+        Text {
+            Layout.fillWidth: true
+
+            horizontalAlignment: Text.AlignHCenter
+            // No crossfade on change: while a lap is running this reads a new value every frame,
+            // and StyledText's animate fades the old text out and the new one in on every one of
+            // them, which leaves it faded out for good
+            text: Stopwatch.laps.length > 0 ?
+            // TRANSLATORS: %1 = a lap number, %2 = how long that lap has been running
+            qsTr("Lap %1 · %2").arg(Stopwatch.laps.length + 1).arg(Stopwatch.format(Stopwatch.currentSplit)) : root.statusText
+            color: Colours.palette.outline
+            font: Stopwatch.laps.length > 0 ? Tokens.font.mono.small : Tokens.font.label.medium
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.topMargin: Tokens.spacing.medium
+            Layout.leftMargin: Tokens.padding.large
+            Layout.rightMargin: Tokens.padding.large
+
+            spacing: Tokens.spacing.small
+
+            ActionButton {
+                Layout.fillWidth: true
+
+                text: Stopwatch.running ? qsTr("Pause") : Stopwatch.active ? qsTr("Resume") : qsTr("Start")
+
+                font: Tokens.font.label.large
+                verticalPadding: Tokens.padding.medium
+                onClicked: Stopwatch.toggle()
+            }
+
+            // Lap while it runs, reset once it has stopped: the same place, so there is only ever
+            // the one thing to reach for beside the main button
+            IconButton {
+                icon: Stopwatch.running ? "flag" : "refresh"
+
+                padding: Tokens.padding.medium
+                scale: Stopwatch.active ? 1 : 0
+                visible: scale > 0.01
+                Layout.preferredWidth: implicitWidth * scale
+                onClicked: {
+                    if (Stopwatch.running)
+                        Stopwatch.lap();
+                    else
+                        Stopwatch.reset();
+                }
+
+                Behavior on scale {
+                    Anim {
+                        type: Anim.DefaultSpatial
+                    }
+                }
+            }
+        }
+
+        // The laps taken, newest first. The quickest and the slowest are picked out once there are
+        // two to compare
+        ListView {
+            clip: true
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            Layout.topMargin: Tokens.spacing.small
+
+            spacing: 0
+            model: Stopwatch.laps
+
+            delegate: Item {
+                id: lapRow
+
+                required property var modelData
+
+                readonly property bool fastest: lapRow.modelData.index === Stopwatch.fastestLap
+                readonly property bool slowest: lapRow.modelData.index === Stopwatch.slowestLap
+                readonly property color splitColour: lapRow.fastest ? Colours.palette.primary : lapRow.slowest ? Colours.palette.error : Colours.palette.onSurface
+
+                anchors.left: ListView.view.contentItem.left
+                anchors.right: ListView.view.contentItem.right
+
+                implicitHeight: lapLayout.implicitHeight + Tokens.padding.small
+
+                RowLayout {
+                    id: lapLayout
+
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    spacing: Tokens.spacing.small
+
+                    Text {
+                        Layout.fillWidth: true
+
+                        // TRANSLATORS: %1 = a lap number
+                        text: qsTr("Lap %1").arg(lapRow.modelData.index)
+                        color: Colours.palette.onSurfaceVariant
+                        font: Tokens.font.label.medium
+                    }
+
+                    Text {
+                        text: Stopwatch.format(lapRow.modelData.split)
+                        color: lapRow.splitColour
+                        font: Tokens.font.mono.small
+                    }
+
+                    // The reading the lap was taken at, so the list also reads as a running total
+                    Text {
+                        text: Stopwatch.format(lapRow.modelData.at)
+                        color: Colours.palette.outline
+                        font: Tokens.font.mono.small
+                    }
+                }
+            }
+        }
+    }
+}

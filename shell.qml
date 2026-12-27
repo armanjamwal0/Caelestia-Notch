@@ -1,0 +1,106 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+import qs.services
+import qs.modules.notch
+import NotchCore
+
+ShellRoot {
+    IpcHandler {
+        target: "notch"
+        function timer(seconds: int): void {
+            if (seconds > 0)
+                CountdownTimer.start(seconds);
+        }
+        function toggleTimer(): void {
+            CountdownTimer.toggle();
+        }
+        function resetTimer(): void {
+            CountdownTimer.reset();
+        }
+        function stopwatch(): void {
+            Stopwatch.toggle();
+        }
+        function lap(): void {
+            Stopwatch.lap();
+        }
+        function resetStopwatch(): void {
+            Stopwatch.reset();
+        }
+        function status(): string {
+            return JSON.stringify({
+                activity: NotchIsland.activity,
+                timer: CountdownTimer.active,
+                stopwatch: Stopwatch.active,
+                downloads: Downloads.count,
+                shelf: Shelf.count,
+                mode: Config.integrated ? "caelestia" : "standalone",
+                enabled: Config.notch.enabled
+            });
+        }
+        function reload(): void {
+            Quickshell.reload(false);
+        }
+        function quit(): void {
+            Qt.quit();
+        }
+    }
+    Variants {
+        model: Quickshell.screens
+        PanelWindow {
+            id: win
+            required property var modelData
+            screen: modelData
+            color: "transparent"
+            anchors {
+                top: true
+                left: true
+                right: true
+            }
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.namespace: "caelestia-notch"
+            WlrLayershell.layer: WlrLayer.Top
+            WlrLayershell.keyboardFocus: island.controlsOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            implicitHeight: island.controlsOpen ? island.controls.y + island.controls.height + 12 : Math.ceil(island.insetTop + Math.max(1, island.bodyHeight) + 32)
+            // Inscribe a capsule in the visible surface. Shadows, shoulders and the rest
+            // of this layer surface pass through to the window underneath.
+            readonly property int diameter: island.acceptsInput ? Math.max(0, Math.floor(Math.min(island.span, island.bodyHeight)) - 2) : 0
+            readonly property int startX: Math.ceil(island.bodyX) + 1
+            readonly property int endX: Math.floor(island.bodyX + island.span) - 1
+            readonly property int startY: Math.ceil(island.bodyY) + 1
+            mask: Region {
+                Region {
+                    x: island.controls.x + 8
+                    y: island.controls.y + 8
+                    width: island.controlsOpen ? island.controls.width - 16 : 0
+                    height: island.controlsOpen ? island.controls.height - 16 : 0
+                }
+                x: win.startX + Math.floor(win.diameter / 2)
+                y: win.startY
+                width: Math.max(0, win.endX - win.startX - win.diameter)
+                height: win.diameter
+                Region {
+                    shape: RegionShape.Ellipse
+                    x: win.startX
+                    y: win.startY
+                    width: win.diameter
+                    height: win.diameter
+                }
+                Region {
+                    shape: RegionShape.Ellipse
+                    x: win.endX - win.diameter
+                    y: win.startY
+                    width: win.diameter
+                    height: win.diameter
+                }
+            }
+            Island {
+                id: island
+                anchors.fill: parent
+                screen: win.screen
+            }
+        }
+    }
+}
