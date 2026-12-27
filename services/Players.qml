@@ -21,9 +21,14 @@ Singleton {
     // selector that offers what can be picked
     readonly property list<MprisPlayer> mediaPlayers: list.filter(p => root.hasMedia(p))
 
-    // A player that is actually playing beats the default/first one when nothing was picked by hand.
-    // The pick is filtered too: a player that starts playing with nothing loaded is still not media
-    readonly property MprisPlayer active: (root.hasMedia(props.manualActive) ? props.manualActive : null) ?? mediaPlayers.find(p => p.isPlaying) ?? mediaPlayers.find(p => getIdentity(p) === (Config.desktop.services?.defaultPlayer ?? "Spotify")) ?? mediaPlayers[0] ?? null
+    // Explicit selection owns both the pill and transport until Auto or removal.
+    readonly property MprisPlayer active: pinned && mediaPlayers.includes(pinned) ? pinned
+        : props.manualActive?.isPlaying && mediaPlayers.includes(props.manualActive) ? props.manualActive
+        : mediaPlayers.find(p => p.isPlaying) ?? (mediaPlayers.includes(rememberedPlayer) ? rememberedPlayer : null)
+        ?? mediaPlayers.find(p => getIdentity(p) === (Config.desktop.services?.defaultPlayer ?? "Spotify")) ?? mediaPlayers[0] ?? null
+    onMediaPlayersChanged: if (pinned && !mediaPlayers.includes(pinned))
+        pinned = null
+
     property alias manualActive: props.manualActive
 
     // Dedup key for progressive metadata (e.g. mpv-mpris/yt-dlp player fills title then artist later).
@@ -49,17 +54,13 @@ Singleton {
     // views which can also show the in-shell player know to come back to the MPRIS one
     signal autoSwitched(player: MprisPlayer)
 
-    // Follows the audio: a player that starts playing becomes the active one, and if the active one
-    // stops while another is still playing, that one takes over. Picking a player by hand still works,
-    // it just stays until something else starts playing.
-    // The player picked by hand in the media selector. While it is playing nothing else takes over from it.
     property MprisPlayer pinned
 
     // NOTE(fork): the last player that was actually playing, kept for a while after it pauses so
     // the notch and widgets do not lose what they were showing the moment playback stops - only
     // while the app behind it is still open. A real playing player always wins over this.
     property MprisPlayer rememberedPlayer: null
-    readonly property MprisPlayer recentPlayer: mediaPlayers.find(p => p.isPlaying) ?? (root.hasMedia(root.rememberedPlayer) ? root.rememberedPlayer : null) ?? root.active
+    readonly property MprisPlayer recentPlayer: active
     // When the remembered player last started playing, so the notch can tell whether this or
     // the local player (Music.lastPlayedAt) was more recently the one actually making sound
     property real rememberedAt: 0
@@ -83,7 +84,7 @@ Singleton {
     function hasMedia(player: MprisPlayer): bool {
         if (!player)
             return false;
-        return root.hasMeta(player.trackTitle) || root.hasMeta(player.trackArtist);
+        return player.isPlaying || root.hasMeta(player.trackTitle) || root.hasMeta(player.trackArtist);
     }
 
     function markPlaying(player: MprisPlayer): void {
@@ -126,23 +127,24 @@ Singleton {
         interval: root.browserDropDelay
         onTriggered: {
             const player = root.rememberedPlayer;
-            root.browserDropped = player && root.isBrowser(player) && !player.isPlaying ? player : null;
+            root.browserDropped = player && player !== pinned && root.isBrowser(player) && !player.isPlaying ? player : null;
         }
     }
 
     function pick(player: MprisPlayer): void {
         pinned = player;
-        props.manualActive = player;
+        if (player)
+            browserDropped = null;
+        else
+            props.manualActive = null;
     }
 
     function followPlayback(player: MprisPlayer): void {
         if (!player)
             return;
 
-        if (pinned && pinned !== player && pinned.isPlaying)
+        if (pinned)
             return;
-        if (pinned === player && !player.isPlaying)
-            pinned = null;
 
         if (player.isPlaying) {
             if (root.active !== player || props.manualActive !== player) {
@@ -158,7 +160,7 @@ Singleton {
         }
     }
 
-    function getIdentity(player: MprisPlayer): string {
+    function getIdentity(player: var): string {
         if (!player)
             return "";
         const aliases = Config.desktop.services?.playerAliases ?? [
@@ -168,7 +170,8 @@ Singleton {
             }
         ];
         const alias = Array.isArray(aliases) ? aliases.find(a => a.from === player.identity) : null;
-        return alias?.to ?? player.identity;
+        const identity = alias?.to || player.identity || player.desktopEntry || player.dbusName || "";
+        return (player.dbusName ?? "").toLowerCase().includes("kdeconnect") && !identity.toLowerCase().includes("kde connect") ? "KDE Connect · " + identity : identity;
     }
 
     function getArtUrl(player: MprisPlayer): string {

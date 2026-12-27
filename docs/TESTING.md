@@ -9,6 +9,8 @@ Build locally with `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release` and `cmake -
 | `./tests/offscreen.sh Controls` | Uses QtTest mouse events to open the timer, set the dial, start both clocks, close without stopping and reveal the shelf. |
 | `./tests/offscreen.sh DownloadsTest` | Uses real temporary files to test inactivity, resuming, progress near completion, concurrent downloads and renames. |
 | `./tests/offscreen.sh VisualiserTest` | Checks quiet and loud inputs, clicks between dots and bars, compares rendered PNGs and checks pause behavior. |
+| `./tests/offscreen.sh DevicesTest` | Checks power changes, Bluetooth event queuing, expiry and explicit fullscreen shelf visibility with isolated inputs. |
+| `python3 tests/players.py` | Starts a private session bus with three test MPRIS services. Requires dbus-run-session, Python D-Bus and PyGObject. |
 | `./tests/offscreen.sh MediaTest` | Exercises the Novae media controls with QtTest and a local player double, without controlling the desktop player. |
 | `./tests/runtime.sh` | Runs a short-lived copy in the current Wayland session. Exercises the real layer window and timer IPC. The printed temporary directory can contain a capture of just the QML surface. |
 | `./tests/cli.sh` | Starts a separate temporary launcher in the current session, samples resource use and checks commands and persistence. |

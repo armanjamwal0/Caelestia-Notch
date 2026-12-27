@@ -16,3 +16,5 @@ The December 28 update also adapts MPRIS actions from Novae modules/dashboard/me
 The December 28 desktop integration update adds a right-click toggle for the shelf, individual tile removal by right-click, and a dashboard hover handoff through Caelestia’s drawers IPC.
 
 The December 28 visualizer update extends Novae’s VisualiserBars renderer with a dotted style, click switching and direct sampling of quiet CAVA levels. The original mirrored bars remain selectable.
+
+Additional local changes on December 28 extend the player service with manual MPRIS selection, join playback and timer controls to the existing blob renderer, show temporary UPower and Bluetooth events, and allow an explicit shelf request over fullscreen. The launcher entry invokes the existing shelf IPC.

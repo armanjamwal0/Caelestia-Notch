@@ -20,3 +20,4 @@ dest=$data/caelestia-notch
 link=$bin/caelestia-notch
 desktop=$auto/caelestia-notch.desktop
 owned() { [[ -f $dest/.caelestia-notch && ! -L $dest && $(cat "$dest/.caelestia-notch") == Caelestia-Notch ]]; }
+shelf_entry=$data/applications/caelestia-notch-shelf.desktop

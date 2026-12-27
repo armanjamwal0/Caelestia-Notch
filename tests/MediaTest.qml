@@ -46,6 +46,18 @@ ShellRoot {
                 index--;
             }
         }
+        PlayerPicker {
+            id: selector
+            y: 196
+            width: 308
+            sources: [{identity:"Spotify"}, {identity:"Brave"}, {identity:"Phone",dbusName:"org.mpris.MediaPlayer2.kdeconnect"}]
+            current: sources[0]
+            pinned: false
+            onSelected: source => {
+                pinned = !!source;
+                current = source || sources[0];
+            }
+        }
         MediaPane {
             id: panel
             width: 308
@@ -77,6 +89,12 @@ ShellRoot {
                 testPlayer.canGoNext = false;
                 click(232);
                 verify(testPlayer.index === 0, "disabled control");
+                input.mouseClick(selector, 14, selector.height / 2, Qt.LeftButton, Qt.NoModifier, 10);
+                verify(selector.current.identity === "Phone" && selector.pinned, "wrap to phone");
+                selector.cycle(-1);
+                verify(selector.current.identity === "Brave", "browser selection");
+                input.mouseClick(selector, selector.width - 20, selector.height / 2, Qt.LeftButton, Qt.NoModifier, 10);
+                verify(!selector.pinned && selector.current.identity === "Spotify", "restore automatic source");
                 report.setText("pass");
                 finish.start();
             }

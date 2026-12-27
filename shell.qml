@@ -70,7 +70,7 @@ ShellRoot {
             }
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.namespace: "caelestia-notch"
-            WlrLayershell.layer: WlrLayer.Top
+            WlrLayershell.layer: island.fullscreenShelf ? WlrLayer.Overlay : WlrLayer.Top
             WlrLayershell.keyboardFocus: island.controlsOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
             implicitHeight: island.controlsOpen ? island.controls.y + island.controls.height + 12 : Math.ceil(island.insetTop + Math.max(1, island.bodyHeight) + 32)
             // Inscribe a capsule in the visible surface. Shadows, shoulders and the rest

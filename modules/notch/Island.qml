@@ -17,7 +17,8 @@ Item {
     readonly property real bodyY: area.y + n.bgY
     readonly property real span: n.width + leftExt + rightExt
     readonly property real bodyHeight: n.height
-    readonly property bool active: n.visible && !n.fullscreen
+    readonly property bool fullscreenShelf: n.fullscreen && n.shelfCalled
+    readonly property bool active: n.visible && (!n.fullscreen || fullscreenShelf)
     readonly property bool acceptsInput: active && !n.screenState.dashboard
     readonly property bool shelfShown: n.shelfShown
     readonly property real pillCenter: area.x + n.x + n.width / 2
@@ -44,11 +45,11 @@ Item {
     Item {
         id: background
         visible: root.active && n.inBarProg < 0.999
-        x: root.bodyX - 48
-        width: root.span + 96
+        x: (root.controlsOpen ? Math.min(root.bodyX, panel.x) : root.bodyX) - 48
+        width: (root.controlsOpen ? Math.max(root.bodyX + root.span, panel.x + panel.width) : root.bodyX + root.span) - x + 48
         clip: true
         y: area.y
-        height: root.bodyHeight + 32
+        height: (root.controlsOpen ? panel.y + panel.height - y : root.bodyHeight) + 32
         layer.enabled: !PowerSaving.onBattery
         layer.effect: MultiEffect {
             shadowEnabled: true
@@ -66,11 +67,21 @@ Item {
         }
         BlobRect {
             group: blobs
-            x: 48
+            x: root.bodyX - background.x
             y: n.bgY
             width: root.span
             height: root.bodyHeight
             radius: 28
+            deformScale: 0.00001
+        }
+        BlobRect {
+            group: root.controlsOpen ? blobs : null
+            visible: root.controlsOpen
+            x: panel.x - background.x
+            y: panel.y - background.y - 8
+            width: panel.width
+            height: panel.height + 8
+            radius: 24
             deformScale: 0.00001
         }
         BlobRect {
@@ -91,7 +102,7 @@ Item {
             id: n
             onControlsRequested: mode => root.showControls(mode)
             screen: root.screen
-            morph: emptyWorkspace || !Config.bar || Config.bar.onBottom || barActiveWindowShown ? 1 : 0
+            morph: root.controlsOpen || emptyWorkspace || !Config.bar || Config.bar.onBottom || barActiveWindowShown ? 1 : 0
             Behavior on morph {
                 Anim {
                     type: Anim.DefaultEffects
@@ -114,7 +125,7 @@ Item {
 
         HoverHandler {
             id: over
-            enabled: edge.enabledHere && root.acceptsInput && !root.controlsOpen && !n.shelfDropping && !Shelf.draggingOut
+            enabled: edge.enabledHere && !n.fullscreen && root.acceptsInput && !root.controlsOpen && !n.shelfDropping && !Shelf.draggingOut
             onHoveredChanged: if (!hovered && enabled && edge.fallback)
                 probe.restart()
         }
@@ -167,15 +178,12 @@ Item {
         }
     }
 
-    Rectangle {
+    Item {
         id: panel
         x: Math.round(Math.max(area.x, Math.min(area.x + area.width - width, root.bodyX + (root.span - width) / 2)))
-        y: Math.ceil(root.bodyY + root.bodyHeight + Tokens.spacing.small)
+        y: Math.ceil(root.bodyY + root.bodyHeight)
         width: Math.min(340, area.width)
         height: root.mediaOpen ? content.implicitHeight + 2 * Tokens.padding.large : 408
-        radius: 24
-        color: Colours.palette.surface
-        border.color: Colours.palette.outlineVariant
         visible: root.controlsOpen
         focus: visible
         Keys.onEscapePressed: root.controlMode = -1

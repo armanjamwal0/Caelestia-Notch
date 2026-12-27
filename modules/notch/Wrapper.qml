@@ -153,7 +153,7 @@ Item {
     // On a side bar it no longer morphs into the bar with windows open (it just hangs below the top edge like the empty-
     // workspace state), so standing there persistently would be a permanent floating pill rather than something that
     // read as tucked away - a side bar only gets the brief track-change pill there instead (see trackActive)
-    readonly property bool wanted: emptyWorkspace ? Config.notch.showOnEmptyWorkspace : (!(root.barRef?.vertical ?? false) && Config.notch.showWithWindows && !root.barActiveWindowShown)
+    readonly property bool wanted: !fullscreen && (emptyWorkspace ? Config.notch.showOnEmptyWorkspace : (!(root.barRef?.vertical ?? false) && Config.notch.showWithWindows && !root.barActiveWindowShown))
     // Whether the standing notch has music to show
     readonly property bool musicShown: Config.notch.showMusic && root.hasRecent
     // NOTE(fork): a countdown stands beside the clock for as long as it has something left to
@@ -183,23 +183,23 @@ Item {
     readonly property bool showsRecording: Config.notch.enabled && root.recordingShown && !coveredByFloating
 
     // The brief pill after a track change,
-    readonly property bool trackActive: root.playing && shown
+    readonly property bool trackActive: !fullscreen && root.playing && shown
 
     // NOTE(fork): a Dynamic Island activity - a lock key, a notification - takes the notch over
     // for a moment, and brings it down wherever it is rather than only where the standing notch is
     // wanted, so something whose only showing is the island is not lost on a workspace the
     // standing notch is turned off for. See services/NotchIsland.qml.
-    readonly property bool activityShown: Config.notch.enabled && NotchIsland.hasActivity
+    readonly property bool activityShown: !fullscreen && Config.notch.enabled && NotchIsland.hasActivity
 
     // The authentication prompt is a panel of its own, drawn where the notch would be (it has to
     // hold the keyboard, which the drawers window cannot), so the notch steps out of its way
-    readonly property bool shouldBeActive: !fullscreen && Config.notch.enabled && (persistent || trackActive || activityShown || downloadsShown || recordingShown || shelfShown || pluginShown) && !screenState.dashboard && !screenState.launcher && !NotchIsland.authActive && (!coveredByFloating || activityShown || shelfCalled || pluginCalled)
+    readonly property bool shouldBeActive: (!fullscreen || shelfCalled) && Config.notch.enabled && (persistent || trackActive || DeviceEvents.shown || activityShown || downloadsShown || recordingShown || shelfShown || pluginShown) && !screenState.dashboard && !screenState.launcher && !NotchIsland.authActive && (!coveredByFloating || DeviceEvents.shown || activityShown || shelfCalled || pluginCalled)
     property real offsetScale: shouldBeActive ? 0 : 1
 
     // NOTE(fork): an activity pulls the notch back out of the bar band (see inBarProg below) for as
     // long as it is up: a notification is taller and wider than the band, and the island standing
     // out is the point of it. Eased on its own so arriving mid-morph still reads as one move.
-    property real activityPop: activityShown || shelfCalled || pluginCalled ? 1 : 0
+    property real activityPop: DeviceEvents.shown || activityShown || shelfCalled || pluginCalled ? 1 : 0
 
     // NOTE(fork): handles on the side bubbles declared further down, for the window that draws
     // their surfaces and marks out where the pointer can reach them

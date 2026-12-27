@@ -39,6 +39,22 @@ Look for `"mode":"caelestia"` and `"enabled":true` in the status output. Auto mo
 4. Right-click the clock, drop a local file onto the shelf and right-click the clock again to hide it. Reopen it to find your file. Right-click the tile to remove its reference. The source file stays in place.
 5. Play a track in an MPRIS player and click its artwork. With CAVA installed, click the [visualizer](../README.md#music-visualizer) to switch between dots and bars. Set `notchVisualiserOnBattery` to `true` for continuous animation while unplugged. See [all features](../README.md#features) for other activities and requirements.
 
+### Music sources and device changes
+
+Click the album cover. When several MPRIS players have media, click the left or right arrow beside the source name to select a player. Choose **Auto** to return to automatic switching. If the phone is missing, check that KDE Connect exposes phone playback on the computer. The optional command `playerctl -l` lists the players visible to MPRIS. Selection changes the controls and metadata. It does not move audio between devices.
+
+Connecting or removing laptop power briefly shows a ring, the battery percentage and the power change. Connecting a Bluetooth device shows its name. Use `showBattery`, `showBluetooth` and `deviceDuration` in the notch settings to adjust these indicators.
+
+### Fullscreen shelf
+
+Search your launcher for **Notch File Shelf** before dragging a file. The notch must be running. Drop files onto the revealed shelf. Open it again to drag a tile into another app. A hidden island has no input area and cannot detect a drag by itself.
+
+If your launcher is unavailable during fullscreen, you can optionally assign a free shortcut in your own Hyprland configuration. For Lua configurations, the following example uses Super + Shift + D. Check for conflicts first. The installer does not add a keybinding.
+
+```lua
+hl.bind("SUPER + SHIFT + D", hl.dsp.exec_cmd("caelestia-notch ipc shelf peek"))
+```
+
 ## 4. Start automatically if desired
 
 Use one startup method. For sessions that run XDG autostart entries, use `./install.sh --autostart` **instead of** the install command in step 2. If already installed, stop the notch before reinstalling. For sessions without XDG autostart, add `caelestia-notch start` to your existing session startup mechanism after Caelestia is ready. The installer does not edit Hyprland startup files.

@@ -14,6 +14,7 @@ An independent Quickshell port of the [Novae notch](https://github.com/novae-dot
 | File shelf | Drop files onto the island. Right-click the clock to open or hide the shelf. Right-click a tile to forget its path. |
 | Downloads | Watch supported browser partial files and Steam updates. The ring shows a percentage when a total is available. |
 | Recording | See elapsed time for a supported gpu-screen-recorder session. |
+| Power and Bluetooth | Plug or unplug the charger to see the battery ring and percentage. Connecting a Bluetooth device briefly shows its name beside the clock or music. |
 | Device indicators | See microphone and camera activity and Caps Lock or Num Lock changes when the system exposes those events. |
 | Notifications | An optional [Caelestia bridge](docs/INTEGRATION.md) forwards popups from selected applications. |
 | GitHub Actions | Opt in to watch builds for selected repositories with the GitHub CLI. |
@@ -22,7 +23,7 @@ The [feature checklist](FEATURE_PARITY.md) distinguishes tested interactions fro
 
 ## Build and install
 
-Use a native Wayland Hyprland session and a recent Quickshell with Wayland, Hyprland, MPRIS, UPower, PipeWire, IPC and notification types. Use Qt matching the installed Quickshell. The tested machine runs Fedora 45, Qt 6.11.2, Quickshell 0.2.1 revision dacfa9d and Hyprland 0.57.2. Other distributions have not been tested.
+Use a native Wayland Hyprland session and a recent Quickshell with Wayland, Hyprland, MPRIS, UPower, Bluetooth, PipeWire, IPC and notification types. Use Qt matching the installed Quickshell. The tested machine runs Fedora 45, Qt 6.11.2, Quickshell 0.2.1 revision dacfa9d and Hyprland 0.57.2. Other distributions have not been tested.
 
 * Fedora package starting point — git, gcc-c++, cmake, qt6-qtbase-devel, qt6-qtdeclarative-devel, qt6-qtshadertools-devel, quickshell, python3, file and fontconfig.
 * Arch, CachyOS and EndeavourOS — git, base-devel, cmake, qt6-base, qt6-declarative, qt6-shadertools, quickshell, python and file.
@@ -46,9 +47,13 @@ For all users, run `sudo ./install.sh --system` from a trusted checkout. This bu
 
 On an empty workspace, click the clock to open **Timer** and **Stopwatch**. Drag around the timer ring or click its centre and type a duration. A single number means minutes. Use `1:30` for 90 seconds. Click **Start**. The stopwatch has a lap flag while running and a reset button when paused.
 
-Click **album artwork** to open playback controls for the displayed player. Use previous, play or pause, next, shuffle and repeat. Click the progress bar to seek. Controls follow the capabilities the player advertises. Click the artwork again to close.
+Click **album artwork** to open playback controls for the displayed player. Use previous, play or pause, next, shuffle and repeat. Click the progress bar to seek. Controls follow the capabilities the player advertises. Click the artwork again to close. The music, timer and stopwatch panels expand from the same island.
+
+With two or more available players, use the arrows beside the source name to choose which one the notch displays and controls. **Auto** follows active playback again. Manual selection lasts until you choose Auto, the player disappears or the notch restarts. Selecting a source does not start, pause or transfer playback. Spotify, Brave and phones exposed by KDE Connect need to appear as MPRIS players. Audio playing only on a phone will not drive the computer’s local CAVA visualizer.
 
 Click either activity ring to reopen its controls. Click the clock again or use the close button to dismiss the panel while timing continues. Right-click the clock to open the file shelf. Right-click it again to hide the shelf and keep its contents. Right-click an individual tile to remove just its reference. The original file stays in place. You can also drop files directly onto the visible notch.
+
+When the island is hidden, search for **Notch File Shelf** in your application launcher while the notch is running. This temporarily reveals the shelf even over fullscreen. Point at the shelf to keep it open. It retracts five seconds after you leave on a fullscreen workspace. A drag alone cannot reveal a hidden surface. If the launcher is inaccessible in fullscreen, see the [optional shortcut](docs/CAELESTIA.md#fullscreen-shelf).
 
 In Caelestia mode, hover over the top quarter of the island briefly to open the dashboard. The rest of the clock stays available for clicks. Media, downloads and device indicators respond to their services automatically.
 
@@ -102,6 +107,7 @@ Hover a bubble to expand it. A close glyph tucks eligible bubbles away. Click th
 Edit **~/.config/caelestia-notch/config.json** or the equivalent XDG_CONFIG_HOME path. See [all defaults](config/config.json). The file is flat. Durations are milliseconds. Omitted keys inherit defaults. Use start, center or end for align. Set mode to auto, caelestia or standalone. Auto checks the running shell on launch. Restart after changing hosts.
 
 * On an empty workspace the clock appears with active media and activities. A tiled workspace with a vertical bar or active-window label hides standing content by upstream design. Try an empty workspace before diagnosing a missing notch. Floating windows can cover the standing pill. Fullscreen hides it.
+* `showBattery` and `showBluetooth` control temporary device indicators. Both default to true. `deviceDuration` defaults to 3200 ms. UPower supplies the laptop percentage and BlueZ supplies Bluetooth connections. Existing connections at startup are ignored.
 * showMusic controls standing media. The brief track-change pill is separate. Spotify and browser tabs must advertise MPRIS. Browser media integration and artwork availability vary. Both visualizer styles respond from the first CAVA samples. Battery animation uses notchVisualiserOnBattery, normally false. A power-saver profile suspends animation.
 * showTimer covers countdown and stopwatch. Downloads need no browser extension. The upstream watcher checks the XDG Downloads directory for .crdownload, .part, .download and .opdownload. A sparse preallocated file can give a percentage. Growing files without totals show bytes, speed and an indeterminate ring. Partial files with no writes for 60 seconds drop out of the activity list. A file watch brings them back when writing resumes, including after browser restarts. This timeout also hides long network stalls. The watcher never changes or deletes the files. Steam must be running and writing app manifests in its standard or Flatpak libraries. Completion removes the activity.
 * Recording detection follows one same-user gpu-screen-recorder process writing to an absolute file path. Replay buffers, multiple sessions and other backends are excluded. Pause tracking is local and may drift after external controls. Stop and pause validate identity and use a Linux pidfd.

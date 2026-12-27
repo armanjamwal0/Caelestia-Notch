@@ -57,6 +57,14 @@ ColumnLayout {
             onClicked: root.closeRequested()
         }
     }
+    PlayerPicker {
+        Layout.fillWidth: true
+        visible: sources.length > 1 || pinned
+        sources: Players.mediaPlayers
+        current: root.player
+        pinned: !!Players.pinned
+        onSelected: source => Players.pick(source)
+    }
     RowLayout {
         visible: root.timed
         Layout.fillWidth: true

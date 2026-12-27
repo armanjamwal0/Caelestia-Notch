@@ -281,6 +281,13 @@ Item {
                 }
             }
 
+            Loader {
+                active: DeviceEvents.shown
+                visible: active
+                Layout.alignment: Qt.AlignVCenter
+                sourceComponent: DeviceSegment {}
+            }
+
             // NOTE(fork): what is left of a side bubble that has been put away - enough to say the
             // countdown is still counting or the download still running, and to bring the bubble
             // back when it is pressed. The pill's own width eases, so these grow it rather than

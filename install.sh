@@ -8,6 +8,7 @@ done
 if [[ -e $dest || -L $dest ]] && ! owned; then echo "Unmanaged destination $dest" >&2; exit 1; fi
 if [[ -e $link || -L $link ]] && [[ $(readlink "$link" || :) != "$dest/launch.sh" ]]; then echo "Refusing to replace $link" >&2; exit 1; fi
 if $autostart && [[ -e $desktop ]] && ! grep -qx 'X-Caelestia-Notch=true' "$desktop"; then echo "Unmanaged $desktop" >&2; exit 1; fi
+if [[ -L $shelf_entry || -e $shelf_entry ]] && ! grep -qx 'X-Caelestia-Notch=true' "$shelf_entry"; then echo "Unmanaged $shelf_entry" >&2; exit 1; fi
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 2
 mkdir -p "$data" "$bin"
@@ -25,6 +26,19 @@ if ! mv "$stage/app" "$dest"; then
     exit 1
 fi
 ln -sfn "$dest/launch.sh" "$link"
+mkdir -p "$data/applications"
+cat >"$stage/shelf.desktop" <<END
+[Desktop Entry]
+Type=Application
+Name=Notch File Shelf
+Comment=Temporarily show or hide the Caelestia-Notch drop shelf
+Icon=folder
+Exec="$link" ipc shelf peek
+Terminal=false
+Categories=Utility;
+X-Caelestia-Notch=true
+END
+mv -T "$stage/shelf.desktop" "$shelf_entry"
 if $autostart; then
     mkdir -p "$auto"
     cat >"$stage/autostart" <<END
