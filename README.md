@@ -52,11 +52,23 @@ caelestia-notch doctor
 caelestia-notch start
 ```
 
-**Starts automatically at login.** A per-user install enables a systemd service with an active Hyprland session target, or installs an XDG autostart entry otherwise. Start once for the current session. For a manual setup use `./install.sh --no-autostart`. [Check your startup method](docs/CAELESTIA.md#4-automatic-startup). Hyprland configuration stays untouched.
-
 The launcher is in `~/.local/bin` and the app lives under `$XDG_DATA_HOME/caelestia-notch` (normally `~/.local/share/caelestia-notch`).
 
 For all users, run `sudo ./install.sh --system` from a trusted checkout. This builds in the checkout and installs under /usr/local. Combine with --autostart for /etc/xdg/autostart. Run the application as the logged-in user. Choose one installation scope.
+
+## Start automatically after logout or reboot
+
+Per-user installs enable startup by default. The notch closes at logout and returns automatically the next time you sign in to Hyprland.
+
+If you have the systemd user service installed, run this once to start it now and enable it for future logins.
+
+```sh
+systemctl --user enable --now caelestia-notch.service
+```
+
+Check with `systemctl --user is-enabled caelestia-notch.service`. It should print `enabled`.
+
+If the unit is missing, see [automatic startup](docs/CAELESTIA.md#4-automatic-startup). Sessions without an active Hyprland systemd target use XDG autostart where supported. For manual startup use `./install.sh --no-autostart`.
 
 ## Expanded island
 

@@ -62,6 +62,14 @@ Per-user installs enable login startup by default. Run `caelestia-notch doctor` 
 - With an active `hyprland-session.target`, systemd starts the notch on each Hyprland login. Check with `systemctl --user is-enabled caelestia-notch.service`.
 - Otherwise the installer writes an XDG desktop entry. A session without an XDG runner or the systemd target needs its own startup command, `caelestia-notch start`, after Caelestia.
 
+To re-enable an installed systemd unit for this session and future logins, run the following once.
+
+```sh
+systemctl --user enable --now caelestia-notch.service
+```
+
+If the unit is missing because you installed an older release or used `--no-autostart`, finish active timers, stop the notch and run `./install.sh --autostart` from the updated checkout inside Hyprland. Check the startup method printed by the installer before using systemctl.
+
 Use only one method. Remove any duplicate startup command you previously added yourself. Stopping the notch leaves login startup enabled. To turn it off, stop the notch and reinstall with `./install.sh --no-autostart`. Include that flag on future updates too.
 
 ## 5. Adjust preferences
