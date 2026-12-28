@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Caelestia-Notch Download Controls",
+  "description": "Cancel a matching active download when you confirm it from your local notch.",
+  "version": "1.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyVxxsg3dl5nGEzqEEotPgb+xafx4aK6ZiiD338Xo5362adH2O3CMjys/qsY79fsDDtWRq/nfNdmjqv2AcyujyhullG3X8dNVJ/fh8TUYTkt05NCoeg1PQkyLrbZ91c3gsWRzDpA3ECNEptiyDbEt1Hp2Qz87ulnZ+QnmlNXqBAwnvsm45jFfw2b2wYl6JiEZQAtpNVoupfpI3Zn3S26E7rVDT2AL549ry2Ky94smU7RKfXfrHq1Pq5z54x12rhA2goLwvyZ4+nquj/oOMRZ4wSVSzrt1nGwSN6hwTDLSRcBc9ERC7ipKrSdUQBX+/DDumVwsgpgKqhRMlyq6MJ5yxQIDAQAB",
+  "permissions": ["downloads", "nativeMessaging"],
+  "background": {"service_worker": "worker.js"}
+}

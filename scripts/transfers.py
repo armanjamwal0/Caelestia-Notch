@@ -6,7 +6,6 @@ from pathlib import Path
 import re
 import select
 import shutil
-import sqlite3
 import stat
 import sys
 import time
@@ -17,6 +16,7 @@ TOOLS = ('curl', 'wget', 'wget2')
 
 def browser_sizes(paths, roots=None):
     """Query only download records for these exact partial files."""
+    import sqlite3
     if roots is None:
         cfg = Path(os.getenv('XDG_CONFIG_HOME') or Path.home() / '.config')
         roots = [cfg / folder for folder in ('BraveSoftware/Brave-Browser', 'google-chrome', 'chromium')]
@@ -126,48 +126,6 @@ class Dnf:
                            packages=min(done, total), packageCount=total, progress=min(1, done / total))
 
 
-def package_row(path, props):
-    # PackageKit roles InstallPackages, UpdatePackages, DownloadPackages, UpgradeSystem.
-    if props.get('Role') not in (11, 22, 25, 33):
-        return None
-    percent = props.get('Percentage', 101)
-    return dict(id=path, kind='update', name=props.get('LastPackage', '').split(';')[0] or 'System packages',
-                phase='PackageKit', progress=percent / 100 if 0 <= percent <= 100 else -1)
-
-
-def watch_packages(GLib, publish):
-    from gi.repository import Gio
-    bus = Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
-    service = 'org.freedesktop.PackageKit'
-    tx = service + '.Transaction'
-    properties = {}
-    def signal(connection, sender, path, interface, member, args):
-        if member == 'PropertiesChanged':
-            iface, updates, invalid = args.unpack()
-            if iface != tx:
-                return
-            row = properties.setdefault(path, {})
-            row.update(updates)
-            for key in invalid:
-                row.pop(key, None)
-        elif member == 'Finished':
-            properties.pop(path, None)
-        elif member == 'TransactionListChanged':
-            active = args.unpack()[0]
-            for key in list(properties):
-                if key not in active:
-                    del properties[key]
-        else:
-            properties.clear()
-        publish([row for key, props in properties.items() if (row := package_row(key, props))])
-    for interface, member, arg in [('org.freedesktop.DBus.Properties', 'PropertiesChanged', tx),
-                                   (tx, 'Finished', None), (service, 'TransactionListChanged', None)]:
-        bus.signal_subscribe(service, interface, member, None, arg, Gio.DBusSignalFlags.NONE, signal)
-    bus.signal_subscribe('org.freedesktop.DBus', 'org.freedesktop.DBus', 'NameOwnerChanged',
-                         None, service, Gio.DBusSignalFlags.NONE, signal)
-    return bus
-
-
 class Observer:
     def __init__(self):
         self.lib = ctypes.CDLL(None)
@@ -175,8 +133,14 @@ class Observer:
         self.stream = None
         self.dnf = Dnf()
         self.previous = {}
-        self.packages = []
         self.last = None
+        self.browser = {}
+        self.hosts = False
+        self.folder = None
+        if os.getenv('XDG_RUNTIME_DIR'):
+            self.folder = Path(os.environ['XDG_RUNTIME_DIR']) / 'cn-downloads'
+            self.folder.mkdir(mode=0o700, exist_ok=True)
+            self.lib.inotify_add_watch(self.fd, os.fsencode(self.folder), 0x100 | 0x200)
         self.refresh()
 
     def refresh(self):
@@ -196,7 +160,15 @@ class Observer:
             pass
 
     def emit(self):
-        jobs = list(self.dnf.active()) + self.packages
+        jobs = list(self.dnf.active())
+        self.hosts = bool(self.folder and any(self.folder.glob('*.sock')))
+        if self.hosts:
+            if 'bridge' not in sys.modules:
+                sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'integrations/browser'))
+            import bridge
+            jobs.extend(bridge.active(self.folder, self.browser))
+        else:
+            self.browser.clear()
         for path, (size, _, rate) in self.previous.items():
             jobs.append(dict(id='file:' + path, kind='terminal', name=os.path.basename(path),
                              done=size, speed=rate, progress=-1))
@@ -223,45 +195,17 @@ class Observer:
             current[path] = (old, stamp, rate)
         self.previous = current
         self.emit()
-        return 1 if tools or self.dnf.rows else (30 if self.fd >= 0 else 3)
-
-    def packages_changed(self, jobs):
-        self.packages = jobs
-        self.emit()
+        return 1 if tools or self.dnf.rows or self.hosts else (30 if self.fd >= 0 else 3)
 
 
 def main():
     observer = Observer()
-    try:
-        from gi.repository import GLib
-    except ImportError:
-        while True:
-            timeout = observer.scan()
-            ready, _, _ = select.select([observer.fd] if observer.fd >= 0 else [], [], [], timeout)
-            if ready:
-                os.read(observer.fd, 65536)
-                time.sleep(0.2)
-    try:
-        bus = watch_packages(GLib, observer.packages_changed)
-    except GLib.Error:
-        print('PackageKit progress unavailable on system bus', file=sys.stderr)
-    pending = None
-    def tick():
-        nonlocal pending
-        pending = GLib.timeout_add_seconds(observer.scan(), tick)
-        return False
-    def wake(fd, condition):
-        nonlocal pending
-        os.read(fd, 65536)
-        if pending:
-            GLib.source_remove(pending)
-            pending = None
-            GLib.timeout_add(200, tick)
-        return True
-    if observer.fd >= 0:
-        GLib.io_add_watch(observer.fd, GLib.PRIORITY_DEFAULT, GLib.IO_IN, wake)
-    tick()
-    GLib.MainLoop().run()
+    while True:
+        timeout = observer.scan()
+        ready, _, _ = select.select([observer.fd] if observer.fd >= 0 else [], [], [], timeout)
+        if ready:
+            os.read(observer.fd, 65536)
+            time.sleep(0.2)
 
 
 if __name__ == '__main__':

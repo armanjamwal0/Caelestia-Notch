@@ -1,5 +1,6 @@
 #pragma once
 
+#include "packagewatch.hpp"
 #include <qfilesystemwatcher.h>
 #include <qhash.h>
 #include <qqmlintegration.h>
@@ -44,6 +45,7 @@ class Downloads : public QObject {
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
+    Q_PROPERTY(QVariantList packages READ packages NOTIFY packagesChanged)
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY enabledChanged)
 
     // [{ id, kind, name, done, total, progress, speed }], newest last
@@ -58,6 +60,7 @@ class Downloads : public QObject {
     Q_PROPERTY(qreal speed READ speed NOTIFY activeChanged)
 
 public:
+    QVariantList packages() const { return m_packages ? m_packages->rows() : QVariantList(); }
     explicit Downloads(QObject* parent = nullptr);
 
     [[nodiscard]] QVariantList active() const;
@@ -72,6 +75,7 @@ public:
     Q_INVOKABLE void refresh();
 
 signals:
+    void packagesChanged();
     void enabledChanged();
     void activeChanged();
 
@@ -88,6 +92,7 @@ private:
     [[nodiscard]] static bool steamRunning();
     [[nodiscard]] static QString vdfValue(const QString& text, const QString& key);
 
+    PackageWatch *m_packages = nullptr;
     bool m_enabled = false;
     QFileSystemWatcher* m_watcher;
     QTimer* m_pollTimer;

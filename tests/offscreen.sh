@@ -7,7 +7,11 @@ export HOME=$tmp XDG_CONFIG_HOME=$tmp/config XDG_RUNTIME_DIR=$tmp/run XDG_STATE_
 export QML_IMPORT_PATH=$PWD/build QML2_IMPORT_PATH=$PWD/build QT_QPA_PLATFORM=offscreen
 unset HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY CN_CAEL CN_GSR CN_CAVA CN_WLCOPY
 if [[ ${1:-} != PlayerTest ]]; then export DBUS_SESSION_BUS_ADDRESS=unix:path=$tmp/no-session-bus; fi
-export DBUS_SYSTEM_BUS_ADDRESS=unix:path=$tmp/no-system-bus
+if [[ ${1:-} == PackageTest && -n ${CN_TEST_BUS:-} ]]; then
+    export DBUS_SYSTEM_BUS_ADDRESS="$CN_TEST_BUS"
+else
+    export DBUS_SYSTEM_BUS_ADDRESS=unix:path=$tmp/no-system-bus
+fi
 mkdir -m700 -p "$tmp/run" "$tmp/state/caelestia-notch" "$tmp/config/caelestia-notch" "$tmp/Downloads"
 cp -r services components modules scripts assets config "$tmp/"
 cp "tests/${1:-Offscreen}.qml" "$tmp/shell.qml"

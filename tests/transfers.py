@@ -5,7 +5,7 @@ import sqlite3
 import sys
 import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from transfers import Dnf, browser_sizes, package_row
+from transfers import Dnf, browser_sizes
 
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
@@ -38,7 +38,4 @@ for line in ['transaction start, total 4', 'install stop "sample" amount 20 tota
     dnf.feed(f'[{os.getpid()}] INFO RPM callback {line}')
 row, = dnf.active()
 assert row['progress'] == 0.25 and row['phase'] == 'Installing'
-assert package_row('/t', {'Role': 22, 'Percentage': 101})['progress'] == -1
-assert package_row('/t', {'Role': 22, 'Percentage': 45, 'LastPackage':'abc;3;x86_64;repo'})['progress'] == 0.45
-assert package_row('/t', {'Role': 8}) is None
 print('Transfer metadata checks passed')

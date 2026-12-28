@@ -65,7 +65,7 @@ Item {
         clip: true
         y: area.y
         height: (root.panelVisible ? panel.y + panel.layoutHeight - y : root.bodyHeight) + 32
-        layer.enabled: !PowerSaving.onBattery
+        layer.enabled: visible && !PowerSaving.onBattery
         layer.effect: MultiEffect {
             shadowEnabled: true
             blurMax: 15
@@ -144,7 +144,7 @@ Item {
         height: 3
         radius: 1.5
         color: Qt.alpha(Colours.palette.primary, 0.22)
-        readonly property real fraction: Transfers.primary.progress ?? -1
+        readonly property real fraction: n.download.progress ?? -1
         Rectangle {
             height: parent.height
             width: parent.width * (transferEdge.fraction < 0 ? 1 : Math.min(1, transferEdge.fraction))

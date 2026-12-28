@@ -26,7 +26,8 @@ stage=$(mktemp -d "$data/.notch.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 mkdir -p "$stage/app/build"
 cp -r shell.qml modules services components config assets launch.sh doctor.sh LICENSE ATTRIBUTION.md "$stage/app/"
-mkdir "$stage/app/scripts"
+mkdir "$stage/app/scripts" "$stage/app/integrations"
+cp -r integrations/browser "$stage/app/integrations/"
 cp scripts/compat.sh scripts/locks.py scripts/record.py scripts/transfers.py "$stage/app/scripts/"
 cp -r build/NotchCore build/libnotchcore.so "$stage/app/build/"
 echo Caelestia-Notch >"$stage/app/.caelestia-notch"

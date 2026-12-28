@@ -103,12 +103,26 @@ In Caelestia mode, hover over the top quarter of the island briefly to open the 
 
 ## Downloads and system updates
 
-The filename and progress line stay visible over tiled applications with `showWithWindows` enabled. Click the file to see all active transfers. Fullscreen and dashboard visibility rules still apply. Music keeps its waveform during simultaneous downloads.
+Browser download indicators hide when you open a tiled or floating window on the same workspace. Return to an empty workspace to see progress again. Terminal and update indicators still respect `showWithWindows`. Click the file to see all active transfers. Fullscreen and dashboard visibility rules still apply. Music keeps its waveform during simultaneous downloads.
 
 - Brave, Chromium and Chrome can supply extra information when you enable `"browserDownloadSizes": true`. This is off by default. For a matching active `.crdownload`, the helper requests the target filename and total bytes from the local profile’s downloads table in read-only mode. It skips visited pages and URLs. Private sessions, uncommitted records and servers that omit sizes can leave the total unavailable.
 - The Linux observer detects regular writable files held by your own `curl`, `wget` and `wget2` processes using the executable on PATH. No shell alias or root access is needed. It reads file metadata without reading command arguments or file contents. Pipes, very short transfers and other tools can be missed. Auxiliary output files may appear. The growing file supplies bytes and speed, usually without a total.
-- On Fedora the observer follows new package events in readable `/var/log/dnf5.log` entries. Download and install percentages use completed packages within each phase. DNF5 logging settings and format can affect detection. The optional Python PyGObject module also enables passive PackageKit transaction progress over the system bus. Offline reboot updates are outside the desktop session.
+- On Fedora the observer follows new package events in readable `/var/log/dnf5.log` entries. Download and install percentages use completed packages within each phase. DNF5 logging settings and format can affect detection. The Qt D-Bus watcher receives PackageKit transaction progress over the system bus. Offline reboot updates are outside the desktop session.
 - Set `"showDownloads": false` to stop the observers. None of these features run package commands or modify downloads.
+
+### Cancel a browser download
+
+For a per-user installation, register the optional local bridge once.
+
+```sh
+"${XDG_DATA_HOME:-$HOME/.local/share}/caelestia-notch/integrations/browser/bridge.py" install
+```
+
+Open `brave://extensions` or `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked**, and select the extension folder printed by the command. Chromium asks for downloads and native messaging access. Use a native Linux browser installation. This bridge has been tested in an isolated Brave profile.
+
+Return to an empty workspace, click the progress bar and choose **Cancel**, then **Confirm** beside the file within four seconds. The small dismiss icon still only hides the bar. The extension asks the browser to cancel an active download after rechecking its ID, start time and destination. The browser handles partial file cleanup. Without the extension or for private sessions, use the browser’s downloads page.
+
+The extension communicates locally over a private runtime socket while normal downloads are active. It reports filename, target path, start time, browser ID and byte counts. It does not transmit URLs. It works independently of `browserDownloadSizes`. To disconnect, remove the extension in the browser and run the bridge command with `remove` instead of `install`.
 
 ## Music visualizer
 

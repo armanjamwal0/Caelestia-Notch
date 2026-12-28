@@ -11,6 +11,7 @@ Build locally with `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release` and `cmake -
 | `./tests/offscreen.sh VisualiserTest` | Checks quiet and loud inputs, clicks between dots and bars, compares rendered PNGs and checks pause behavior. |
 | `./tests/offscreen.sh PanelTest` | Clicks through all four tabs, checks shelf layout, simulated accessory levels and a local LRC timing fixture. |
 | `./tests/offscreen.sh DevicesTest` | Checks power changes, Bluetooth event queuing, expiry and explicit fullscreen shelf visibility with isolated inputs. |
+| `python3 -B tests/brave.py` | Optional. Runs headless Brave in a temporary profile, serves a localhost download, rejects a mismatched request and cancels the matching transfer. |
 | `python3 tests/players.py` | Starts a private session bus with three test MPRIS services. Requires dbus-run-session, Python D-Bus and PyGObject. |
 | `./tests/offscreen.sh MediaTest` | Exercises the Novae media controls with QtTest and a local player double, without controlling the desktop player. |
 | `./tests/runtime.sh` | Runs a short-lived copy in the current Wayland session. Exercises the real layer window and timer IPC. The printed temporary directory can contain a capture of just the QML surface. |
@@ -18,11 +19,11 @@ Build locally with `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release` and `cmake -
 
 Only run the two session tests when a temporary second notch is acceptable. They do not edit the active desktop. Logs and captures from these tests can contain media titles or local file names. Do not publish them without checking their contents.
 
-Run `./tests/check.sh` for shell syntax, default JSON, simulated Caelestia IPC changes, isolated installation and ten offscreen QML suites. The installer tests use a mock systemd manager and verify migration from XDG startup, rollback and uninstall. A real logout and login is a separate desktop test.
+Run `./tests/check.sh` for shell syntax, default JSON, simulated Caelestia IPC changes, isolated installation and eleven offscreen QML suites. The installer tests use a mock systemd manager and verify migration from XDG startup, rollback and uninstall. A real logout and login is a separate desktop test.
 
 The Home test moves the pointer from the pill to the preview, pins it, opens the Downloads shortcut and unpins to check automatic closing. On Wayland, also verify that typing continues in the original window during passive hover, outside clicks close pinned panels, and the top edge still opens the host dashboard.
 
-The transfer tests create an isolated browser database and check exact matching, byte totals, fallback and package progress. `python3 -B tests/transfers.py` exercises DNF5 log patterns and PackageKit role handling. For a live terminal check, download a file that takes several seconds with curl or wget and verify that the activity disappears when the process closes. Check real package progress during a scheduled update.
+The transfer tests create an isolated browser database and check exact matching, byte totals, fallback and package progress. `python3 -B tests/transfers.py` exercises DNF5 log patterns and package counts. Run `python3 tests/packages.py` with dbus-python and dbus-run-session to test the Qt PackageKit watcher on a private bus. WorkspaceTest checks tiled, floating and hidden windows and verifies that a first click only arms browser cancellation. For a live terminal check, download a file that takes several seconds with curl or wget and verify that the activity disappears when the process closes. Check real package progress during a scheduled update.
 
 ## Reproduction checklist
 

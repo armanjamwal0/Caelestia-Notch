@@ -13,7 +13,14 @@ Singleton {
     readonly property var pending: Downloads.active.filter(d => d.kind === "browser" && d.id.endsWith(".crdownload")).map(d => d.id.slice(5))
     readonly property string lookupKey: watching && Config.notch.browserDownloadSizes ? JSON.stringify(pending) : "[]"
     readonly property var active: {
-        const rows = Array.from(Downloads.active, item => {
+        const browser = root.watching ? root.extra.filter(job => job.kind === "browser" && job.target) : [];
+        const rows = Array.from(Downloads.active).filter(item => {
+            if (!item.id.endsWith(".crdownload"))
+                return true;
+            const path = item.id.slice(5, -11);
+            return !browser.some(job => job.target === path || (/^Unconfirmed [0-9]+$/.test(item.name)
+                && job.target.slice(0, job.target.lastIndexOf("/")) === path.slice(0, path.lastIndexOf("/"))));
+        }).map(item => {
             const meta = root.metadata[item.id];
             if (!meta || !Config.notch.browserDownloadSizes)
                 return item;
@@ -25,18 +32,21 @@ Singleton {
             return row;
         });
         if (root.watching)
-            for (const job of root.extra)
+            for (const job of root.extra.concat(Downloads.packages))
                 if (!rows.some(d => d.id === job.id))
                     rows.push(job);
         return rows;
     }
+    readonly property bool browserActive: active.some(item => item.kind === "browser")
+    readonly property var nonBrowser: active.reduce((best, item) =>
+        item.kind !== "browser" && (!best.id || item.progress > best.progress) ? item : best, ({}))
     readonly property int count: active.length
     readonly property bool busy: count > 0
     readonly property var primary: active.reduce((best, item) => item.progress > best.progress ? item : best, active[0] ?? ({}))
 
     Process {
         running: root.watching
-        command: ["python3", root.helper]
+        command: ["python3", "-S", root.helper]
         stdout: SplitParser {
             onRead: data => root.extra = JSON.parse(data)
         }
@@ -65,7 +75,7 @@ Singleton {
             lookup.key = root.lookupKey;
             if (lookup.key === "[]")
                 return;
-            lookup.command = ["python3", root.helper, ...root.pending];
+            lookup.command = ["python3", "-S", root.helper, ...root.pending];
             lookup.running = true;
         }
     }

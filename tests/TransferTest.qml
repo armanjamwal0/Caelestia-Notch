@@ -42,6 +42,10 @@ ShellRoot {
             case 3:
                 if (bubble.known || bubble.name !== "test" || Transfers.count !== 1)
                     console.error("Failed assertion", "file-only fallback");
+                Transfers.extra = [{kind:"browser", id:"browser:42:1:start", target:Quickshell.env("HOME") + "/Downloads/test",
+                                     name:"test", done:65536, total:131072, progress:0.5}];
+                if (Transfers.count !== 1 || !bubble.item.target || bubble.progress !== 0.5)
+                    console.error("Failed assertion", "one row for an extension and a partial file");
                 report.setText("pass");
                 break;
             case 4:

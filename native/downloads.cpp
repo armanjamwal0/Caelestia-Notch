@@ -107,8 +107,13 @@ void Downloads::setEnabled(bool enabled) {
         return;
     m_enabled = enabled;
     if (enabled) {
+        m_packages = new PackageWatch(this);
+        connect(m_packages, &PackageWatch::changed, this, &Downloads::packagesChanged);
         refresh();
     } else {
+        delete m_packages;
+        m_packages = nullptr;
+        emit packagesChanged();
         m_pollTimer->stop();
         m_debounce->stop();
         const auto paths = m_watcher->directories() + m_watcher->files();

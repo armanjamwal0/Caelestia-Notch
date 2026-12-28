@@ -52,25 +52,17 @@ Item {
     // kind of thing the notch should stand there showing (see browserDropped in Players)
     readonly property bool hasRecent: Players.recentPlayer !== null && Players.browserDropped !== Players.recentPlayer
 
-    // No tiled windows cover this monitor's desktop (floating ones leave it visible), same rule as the desktop widgets
     readonly property var monitor: Hyprland.monitorFor(screen)
-    // NOTE(fork): from the monitor and window lists polled straight off Hyprland below, while they
-    // are in. Quickshell's own Hyprland state is no use on 0.57: workspaces read as id -1, windows
-    // opened since startup are dropped as being on an untracked workspace, and a monitor has no
-    // active workspace or toplevels at all - so a desk of floating windows read as empty, or as
-    // tiled, and the notch neither stepped aside for them nor polled to find out
-    readonly property bool emptyWorkspace: {
-        const wsAddr = root.hyprMon?.activeWorkspace?.address;
-        const specialAddr = root.hyprMon?.specialWorkspace?.address;
-        if (root.clientsKnown && (wsAddr || specialAddr)) {
-            return root.clients.every(o => {
-                const addr = o.workspace?.address;
-                const onCurrentWs = (wsAddr && addr === wsAddr) || (specialAddr && addr === specialAddr);
-                return !onCurrentWs || !o.mapped || o.hidden || o.floating;
-            });
-        }
-        return monitor?.activeWorkspace?.toplevels?.values.every(t => t.lastIpcObject?.floating) ?? true;
+    // Check both workspaces on this monitor. Floating windows normally allow
+    // the clock, but must also dismiss an ongoing browser download.
+    readonly property var workspaceClients: {
+        const ids = [hyprMon?.activeWorkspace?.address, hyprMon?.specialWorkspace?.address].filter(Boolean);
+        if (clientsKnown && ids.length)
+            return clients.filter(c => c.mapped && !c.hidden && ids.includes(c.workspace?.address));
+        return Array.from(monitor?.activeWorkspace?.toplevels?.values ?? [], t => t.lastIpcObject ?? {});
     }
+    readonly property bool hasWindows: workspaceClients.length > 0
+    readonly property bool emptyWorkspace: workspaceClients.every(c => c.floating)
 
     // NOTE(fork): on a workspace with only floating windows the notch hangs below the top edge,
     // and a floating window dragged up there ends up with the notch sitting over its tab strip or
@@ -153,7 +145,7 @@ Item {
     // On a side bar it no longer morphs into the bar with windows open (it just hangs below the top edge like the empty-
     // workspace state), so standing there persistently would be a permanent floating pill rather than something that
     // read as tucked away - a side bar only gets the brief track-change pill there instead (see trackActive)
-    readonly property bool wanted: !fullscreen && (emptyWorkspace ? Config.notch.showOnEmptyWorkspace : (!(root.barRef?.vertical ?? false) && Config.notch.showWithWindows && !root.barActiveWindowShown))
+    readonly property bool wanted: !fullscreen && !hideBrowser && (emptyWorkspace ? Config.notch.showOnEmptyWorkspace : (!(root.barRef?.vertical ?? false) && Config.notch.showWithWindows && !root.barActiveWindowShown))
     // Whether the standing notch has music to show
     readonly property bool musicShown: Config.notch.showMusic && root.hasRecent
     // NOTE(fork): a countdown stands beside the clock for as long as it has something left to
@@ -162,12 +154,9 @@ Item {
     // NOTE(fork): and a stopwatch stands beside it, on the same switch - they are the same panel's
     // two clocks, and nobody wants one of them in the notch and not the other
     readonly property bool stopwatchShown: Stopwatch.active
-    // NOTE(fork): a browser or Steam download in flight (see services/downloads.cpp). Unlike the
-    // clock and the timer this does not wait for the notch to be wanted on the workspace: a
-    // download is a thing happening now with an end to it, and on a side bar (or with the standing
-    // notch turned off for workspaces that have windows) there would otherwise be nowhere it could
-    // ever appear. It brings the notch down on its own for as long as it runs, like an activity.
-    readonly property bool downloadsShown: Config.notch.showDownloads && Transfers.busy && (emptyWorkspace || Config.notch.showWithWindows)
+    readonly property bool hideBrowser: hasWindows && Transfers.browserActive
+    readonly property var download: hideBrowser ? Transfers.nonBrowser : Transfers.primary
+    readonly property bool downloadsShown: Config.notch.showDownloads && !!download.id && (emptyWorkspace || Config.notch.showWithWindows)
     // NOTE(fork): a screen recording in progress, on the same terms as a download: it brings the
     // notch down on its own while it runs, and the bar shows it instead whenever the notch cannot
     readonly property bool recordingShown: Config.notch.showRecording && Recording.running && emptyWorkspace
@@ -533,19 +522,20 @@ Item {
 
         shown: root.downloadsShown && root.shouldBeActive && root.inBarProg < 0.001 && !NotchIsland.downloadsTucked
         size: root.height
-        detailWidth: downloadSegment.detailWidth
+        detailWidth: 296
         // It stands to the notch's left, so it opens that way and its circle stays where it was
         mirrored: true
         x: -width - downloadBubble.gap
         y: 0
 
-        DownloadSegment {
-            id: downloadSegment
-
+        Loader {
+            active: downloadBubble.visible
             anchors.fill: parent
-
-            onRequested: root.controlsRequested(6)
-            onDismissed: NotchIsland.downloadsTucked = true
+            sourceComponent: DownloadSegment {
+                item: root.download
+                onRequested: root.controlsRequested(6)
+                onDismissed: NotchIsland.downloadsTucked = true
+            }
         }
     }
 
