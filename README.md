@@ -4,7 +4,9 @@ An independent Quickshell port of the [Novae notch](https://github.com/novae-dot
 
 **[Install alongside Caelestia](docs/CAELESTIA.md)** · [Mouse controls](#mouse-controls) · [Configuration](#configuration-and-integrations) · [Troubleshooting](docs/TESTING.md#common-problems)
 
-![Music controls with album art and a circular visualizer](docs/images/music.png)
+**[▶ Watch the Caelestia Notch demo](https://github.com/armanjamwal0/Caelestia-Notch/raw/refs/heads/main/docs/videos/recording_20261228_08-59-53.mp4)** · 4 min 4 sec · MP4 (24.2 MB)
+
+[![Watch the demo – music controls with album art and a circular visualizer](docs/images/music.png)](https://github.com/armanjamwal0/Caelestia-Notch/raw/refs/heads/main/docs/videos/recording_20261228_08-59-53.mp4)
 
 <details>
 <summary>Timer, file shelf and connected devices</summary>
