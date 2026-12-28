@@ -35,7 +35,7 @@ Look for `"mode":"caelestia"` and `"enabled":true` in the status output. Auto mo
 
 1. Switch to an empty workspace and look at the top centre. Fullscreen hides the island. Tiled windows can hide the clock with a side bar or an active-window label.
 2. Hover briefly over the top quarter of the island. Move down into the dashboard and away to dismiss it. This follows Caelestia’s dashboard hover setting.
-3. Click the clock lower down. Set a timer, press **Start**, then close the panel. Click the activity ring to return.
+3. Click the clock lower down to open Home. Select Stopwatch, press **Start**, then close the panel. Click the activity ring to return. If you enabled `showTimer`, the clock opens the combined timing controls.
 4. Right-click the clock, drop a local file onto the shelf and right-click the clock again to hide it. Reopen it to find your file. Right-click the tile to remove its reference. The source file stays in place.
 5. Play a track in an MPRIS player and click its artwork. With CAVA installed, click the [visualizer](../README.md#music-visualizer) to switch between dots and bars. Set `notchVisualiserOnBattery` to `true` for continuous animation while unplugged. See [all features](../README.md#features) for other activities and requirements.
 

@@ -4,9 +4,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 for script in ./*.sh scripts/*.sh tests/*.sh; do bash -n "$script"; done
 python3 -m json.tool config/config.json >/dev/null
+python3 -B tests/transfers.py
 ./tests/compat.sh
 ./tests/install.sh
-for test in HostTest Offscreen MediaTest Controls PanelTest DevicesTest VisualiserTest DownloadsTest; do
+for test in HostTest Offscreen MediaTest Controls PanelTest HomeTest DevicesTest VisualiserTest DownloadsTest TransferTest; do
     echo "Testing $test"
     ./tests/offscreen.sh "$test"
 done

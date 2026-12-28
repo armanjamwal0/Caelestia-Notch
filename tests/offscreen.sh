@@ -18,6 +18,25 @@ if [[ ${1:-} == PanelTest ]]; then
 fi
 touch "$tmp/Downloads/test.crdownload"
 if [[ ${1:-} == DownloadsTest ]]; then touch -d "71 days ago" "$tmp/Downloads/test.crdownload"; fi
+unset CN_TRANSFER_WATCH
+if [[ ${1:-} == TransferTest ]]; then
+    export CN_TRANSFER_WATCH=1
+    echo '{"browserDownloadSizes":true}' >"$tmp/config/caelestia-notch/config.json"
+    python3 - "$tmp" <<'PYTHON'
+import sqlite3, sys
+from pathlib import Path
+home = Path(sys.argv[1])
+profile = home / 'config/BraveSoftware/Brave-Browser/Default'
+profile.mkdir(parents=True)
+partial = home / 'Downloads/test.crdownload'
+partial.write_bytes(bytes(65536))
+with sqlite3.connect(profile / 'History') as db:
+    db.execute('CREATE TABLE downloads (current_path TEXT, target_path TEXT, total_bytes INTEGER, state INTEGER, start_time INTEGER)')
+    db.execute('INSERT INTO downloads VALUES (?,?,131072,0,1)', (str(partial), str(home / 'Downloads/Test.zip')))
+PYTHON
+    # Run only the database lookup against the fixture, with no host process observer.
+    sed -i "s/^        main()$/        print('[]')/" "$tmp/scripts/transfers.py"
+fi
 timeout 12 qs -p "$tmp/shell.qml" >"$tmp/log" 2>&1 || { cat "$tmp/log"; exit 1; }
 if [[ ${VERBOSE:-0} == 1 ]]; then cat "$tmp/log"; fi
 if ! grep -qx pass "$tmp/state/caelestia-notch/report" || grep -E 'ReferenceError|TypeError|Failed assertion|Binding loop|Cannot assign|is not a type|is not defined' "$tmp/log"; then

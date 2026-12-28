@@ -8,13 +8,19 @@ import qs.services
 ShellRoot {
     Window {
         visible: true
-        width: 420
+        width: 820
         height: 120
         Pill {
             id: pill
             anchors.centerIn: parent
             playing: true
             showClock: true
+        }
+        PlaybackEdge {
+            id: edge
+            width: 380
+            y: 95
+            playing: pill.playing
         }
         TestEvent { id: input }
         FileView {
@@ -49,6 +55,7 @@ ShellRoot {
                 check(bars && bars.visible && bars.width > 0, "visible visualizer");
                 switch (step++) {
                 case 0:
+                    check(pill.showTrack && pill.width >= pill.playbackWidth, "playback width without hover");
                     check(bars.dotted, "dots by default");
                     Audio.values = Array(32).fill(0.25);
                     break;
@@ -57,6 +64,7 @@ ShellRoot {
                     Audio.values = Array(32).fill(0.85);
                     break;
                 case 2:
+                    check(edge.live && edge.levels[0] > 0.7, "edge follows CAVA");
                     check(bars.values[0] === 0.85, "respond to levels");
                     bars.grabToImage(r => r.saveToFile(Config.state + "/dots.png"));
                     break;
@@ -73,6 +81,7 @@ ShellRoot {
                     pill.playing = false;
                     break;
                 case 6:
+                    check(!edge.live && !edge.levels.length, "edge stops while paused");
                     check(bars.values[0] === 0.2, "rest after pause");
                     report.setText("pass");
                     break;

@@ -61,7 +61,30 @@ Item {
             }
         }
     }
+    Rectangle {
+        anchors.fill: grid
+        visible: !Shelf.count || dropZone.containsDrag
+        radius: 18
+        color: Qt.alpha(Colours.palette.primary, dropZone.containsDrag ? 0.24 : 0.06)
+        border.color: Qt.alpha(Colours.palette.primary, dropZone.containsDrag ? 1 : 0.35)
+        Column {
+            anchors.centerIn: parent
+            spacing: 8
+            MaterialIcon {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: dropZone.containsDrag ? "download" : "folder_open"
+                fontStyle: Tokens.icon(32)
+                color: Colours.palette.primary
+            }
+            Text {
+                text: dropZone.containsDrag ? qsTr("Release to add files") : qsTr("File tray")
+                color: Colours.palette.onSurface
+                font: Tokens.font.label.medium
+            }
+        }
+    }
     DropArea {
+        id: dropZone
         anchors.fill: parent
         enabled: !Shelf.draggingOut
         keys: ["text/uri-list"]

@@ -161,13 +161,13 @@ Item {
     readonly property bool timerShown: Config.notch.showTimer && CountdownTimer.active
     // NOTE(fork): and a stopwatch stands beside it, on the same switch - they are the same panel's
     // two clocks, and nobody wants one of them in the notch and not the other
-    readonly property bool stopwatchShown: Config.notch.showTimer && Stopwatch.active
+    readonly property bool stopwatchShown: Stopwatch.active
     // NOTE(fork): a browser or Steam download in flight (see services/downloads.cpp). Unlike the
     // clock and the timer this does not wait for the notch to be wanted on the workspace: a
     // download is a thing happening now with an end to it, and on a side bar (or with the standing
     // notch turned off for workspaces that have windows) there would otherwise be nowhere it could
     // ever appear. It brings the notch down on its own for as long as it runs, like an activity.
-    readonly property bool downloadsShown: Config.notch.showDownloads && Downloads.busy && emptyWorkspace
+    readonly property bool downloadsShown: Config.notch.showDownloads && Transfers.busy && (emptyWorkspace || Config.notch.showWithWindows)
     // NOTE(fork): a screen recording in progress, on the same terms as a download: it brings the
     // notch down on its own while it runs, and the bar shows it instead whenever the notch cannot
     readonly property bool recordingShown: Config.notch.showRecording && Recording.running && emptyWorkspace
@@ -199,7 +199,7 @@ Item {
     // NOTE(fork): an activity pulls the notch back out of the bar band (see inBarProg below) for as
     // long as it is up: a notification is taller and wider than the band, and the island standing
     // out is the point of it. Eased on its own so arriving mid-morph still reads as one move.
-    property real activityPop: DeviceEvents.shown || activityShown || shelfCalled || pluginCalled ? 1 : 0
+    property real activityPop: downloadsShown || DeviceEvents.shown || activityShown || shelfCalled || pluginCalled ? 1 : 0
 
     // NOTE(fork): handles on the side bubbles declared further down, for the window that draws
     // their surfaces and marks out where the pointer can reach them
@@ -529,6 +529,7 @@ Item {
 
     Bubble {
         id: downloadBubble
+        forceExpanded: true
 
         shown: root.downloadsShown && root.shouldBeActive && root.inBarProg < 0.001 && !NotchIsland.downloadsTucked
         size: root.height
@@ -543,8 +544,7 @@ Item {
 
             anchors.fill: parent
 
-            expandProg: downloadBubble.expandProg
-            mirrored: downloadBubble.mirrored
+            onRequested: root.controlsRequested(6)
             onDismissed: NotchIsland.downloadsTucked = true
         }
     }

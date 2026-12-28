@@ -9,7 +9,7 @@ An independent Quickshell port of the [Novae notch](https://github.com/novae-dot
 [![Watch the demo – music controls with album art and a circular visualizer](docs/images/music.png)](https://github.com/armanjamwal0/Caelestia-Notch/raw/refs/heads/main/docs/videos/recording_20261228_08-59-53.mp4)
 
 <details>
-<summary>Timer, file shelf and connected devices</summary>
+<summary>Optional countdown, file shelf and connected devices</summary>
 
 ![Timer panel](docs/images/timer.png)
 ![File shelf](docs/images/files.png)
@@ -24,10 +24,10 @@ Screenshots show the QML panels rendered with sample data. [Maintenance and reco
 | Activity | How to use it |
 |---|---|
 | Clock and dashboard | On an empty workspace, hover over the upper edge to open Caelestia’s dashboard. |
-| Timer and stopwatch | Click the clock to set a countdown or record laps. Both can run together. |
+| Timer and stopwatch | Choose Stopwatch to record laps. Enable `showTimer` for the optional countdown. |
 | Music | Play media in an MPRIS player such as Spotify. Hover for track details and click the cover for controls. Install CAVA for live dots or bars. Click the visualizer to switch styles. |
 | File shelf | Drop files onto the island. Right-click the clock to open or hide the shelf. Right-click a tile to forget its path. |
-| Downloads | Watch supported browser partial files and Steam updates. The ring shows a percentage when a total is available. |
+| Downloads | See browser, Steam, terminal and package transfers. The bar shows a percentage when the source supplies a total. |
 | Recording | See elapsed time for a supported gpu-screen-recorder session. |
 | Power and Bluetooth | Plug or unplug the charger to see the battery ring and percentage. Connecting a Bluetooth device briefly shows its name beside the clock or music. |
 | Device indicators | See microphone and camera activity and Caps Lock or Num Lock changes when the system exposes those events. |
@@ -74,16 +74,22 @@ If the unit is missing, see [automatic startup](docs/CAELESTIA.md#4-automatic-st
 
 ## Expanded island
 
-Click the clock or cover art, then use the icons at the top to move between Music, Timer, Files and Devices. Click outside the island or press Escape to collapse the panel. Playback and timers continue. Music, Timer, Stopwatch, Files and Devices share one softly blurred background from the selected player’s album cover. Missing artwork leaves the normal Caelestia colours visible. No desktop blur rule is required.
+Hover over the lower part of the central pill for a moment to preview **Home**. Move away to close it. Click the pin or choose a tab to keep the panel open until you click outside or press Escape. Unpin to restore automatic closing. Set `"hoverHome": false` in the notch config to keep click-only access. The top edge remains available for Caelestia.
 
+![Home preview with sample media and quick controls](docs/images/home.png)
+
+The [Island live demo](https://islandapp.pro/en#live) and [Notch for Windows](https://apple-notch.vercel.app/) inspired the Home layout. Click the clock or cover art for direct access to Home or Music. Playback and timers continue when you close the panel. All tabs share one softly blurred background from the selected player’s album cover. Missing artwork leaves the normal Caelestia colours visible. No desktop blur rule is required.
+
+* **Home** shows playback controls or the clock alongside a seven-day date strip, plus shortcuts for Stopwatch, Downloads, Files and Devices.
+* **Downloads** lists active transfers with filenames, rates and progress. Click the download bar on the pill to open it directly. The small dismiss button hides the indicator while the transfer continues.
 * **Music** shows the cover, title, artist, source selector, elapsed and remaining time and player-supported controls. For optional synchronized lyrics, supply a local timestamped LRC file under `~/.config/caelestia-notch/lyrics/Artist - Title.lrc`. Use the exact artist and title reported by the player. Replace slashes and backslashes with underscores. Use `Title.lrc` when the artist is missing. Reopen Music after adding a file. A lyrics icon appears for a matching file with valid timestamps when the player reports position. No lyrics service is contacted.
-* **Timer** includes the countdown and stopwatch. Switching panels leaves both running.
+* **Stopwatch** keeps running when you switch panels. Set `"showTimer": true` to restore the combined Timer and Stopwatch panel.
 * **Files** shows the saved shelf with image thumbnails, file names and drag targets. Click a tile icon to copy its file URI with optional `wl-copy` from wl-clipboard. Paste support depends on the target app. Right-click removes the reference. The notch does not read clipboard history or send files to a phone.
 * **Devices** shows the laptop and connected Bluetooth accessories. Battery meters appear only when UPower or BlueZ supplies a level. KDE Connect media players appear in Music independently of Bluetooth pairing.
 
 ## Mouse controls
 
-On an empty workspace, click the clock to open **Timer** and **Stopwatch**. Drag around the timer ring or click its centre and type a duration. A single number means minutes. Use `1:30` for 90 seconds. Click **Start**. The stopwatch has a lap flag while running and a reset button when paused.
+Click the clock to open Home. With the optional countdown enabled, the clock opens the combined timing controls instead. Drag around the timer ring or click its centre and type a duration. A single number means minutes. Use `1:30` for 90 seconds. Click **Start**. The stopwatch has a lap flag while running and a reset button when paused.
 
 Click **album artwork** to open playback controls for the displayed player. Use previous, play or pause, next, shuffle and repeat. Click the progress bar to seek. Controls follow the capabilities the player advertises. Click the artwork again to close. The music, timer and stopwatch panels expand from the same island.
 
@@ -95,7 +101,18 @@ When the island is hidden, search for **Notch File Shelf** in your application l
 
 In Caelestia mode, hover over the top quarter of the island briefly to open the dashboard. The rest of the clock stays available for clicks. Media, downloads and device indicators respond to their services automatically.
 
+## Downloads and system updates
+
+The filename and progress line stay visible over tiled applications with `showWithWindows` enabled. Click the file to see all active transfers. Fullscreen and dashboard visibility rules still apply. Music keeps its waveform during simultaneous downloads.
+
+- Brave, Chromium and Chrome can supply extra information when you enable `"browserDownloadSizes": true`. This is off by default. For a matching active `.crdownload`, the helper requests the target filename and total bytes from the local profile’s downloads table in read-only mode. It skips visited pages and URLs. Private sessions, uncommitted records and servers that omit sizes can leave the total unavailable.
+- The Linux observer detects regular writable files held by your own `curl`, `wget` and `wget2` processes using the executable on PATH. No shell alias or root access is needed. It reads file metadata without reading command arguments or file contents. Pipes, very short transfers and other tools can be missed. Auxiliary output files may appear. The growing file supplies bytes and speed, usually without a total.
+- On Fedora the observer follows new package events in readable `/var/log/dnf5.log` entries. Download and install percentages use completed packages within each phase. DNF5 logging settings and format can affect detection. The optional Python PyGObject module also enables passive PackageKit transaction progress over the system bus. Offline reboot updates are outside the desktop session.
+- Set `"showDownloads": false` to stop the observers. None of these features run package commands or modify downloads.
+
 ## Music visualizer
+
+During playback the island stays wide so the current artist and title remain visible. A wave follows the live CAVA levels along the lower edge of the pill or open panel. It stops on pause or when power saving disables analysis.
 
 Install `cava` and restart the notch once if it was already running. Play a track in an MPRIS player on a visible workspace. Click the animation next to the clock to switch between **dots** and **bars** for the current session. Both styles use the same live audio levels. The expanded Music panel uses that same CAVA feed for a ring of bars around the artwork. Its header shows the laptop battery icon, percentage and a bolt while charging. Clicking the artwork opens playback controls.
 
@@ -147,7 +164,7 @@ Edit **~/.config/caelestia-notch/config.json** or the equivalent XDG_CONFIG_HOME
 * On an empty workspace the clock appears with active media and activities. A tiled workspace with a vertical bar or active-window label hides standing content by upstream design. Try an empty workspace before diagnosing a missing notch. Floating windows can cover the standing pill. Fullscreen hides it.
 * `showBattery` and `showBluetooth` control temporary device indicators. Both default to true. `deviceDuration` defaults to 3200 ms. UPower supplies the laptop percentage and BlueZ supplies Bluetooth connections. Existing connections at startup are ignored.
 * showMusic controls standing media. The brief track-change pill is separate. Spotify and browser tabs must advertise MPRIS. Browser media integration and artwork availability vary. Both visualizer styles respond from the first CAVA samples. Battery animation uses notchVisualiserOnBattery, normally false. A power-saver profile suspends animation.
-* showTimer covers countdown and stopwatch. Downloads need no browser extension. The upstream watcher checks the XDG Downloads directory for .crdownload, .part, .download and .opdownload. A sparse preallocated file can give a percentage. Growing files without totals show bytes, speed and an indeterminate ring. Partial files with no writes for 60 seconds drop out of the activity list. A file watch brings them back when writing resumes, including after browser restarts. This timeout also hides long network stalls. The watcher never changes or deletes the files. Steam must be running and writing app manifests in its standard or Flatpak libraries. Completion removes the activity.
+* The countdown is hidden by default. Older installations may still have `"showTimer": true` in their user config. Downloads need no browser extension. The upstream watcher checks the XDG Downloads directory for .crdownload, .part, .download and .opdownload. The filename, received size and transfer speed appear without hovering. A horizontal bar fills as the download advances and shows the percentage and remaining bytes alongside it. If the browser provides no total, the line pulses and the received size updates. Partial files with no writes for 60 seconds drop out of the activity list. A file watch brings them back when writing resumes, including after browser restarts. This timeout also hides long network stalls. The watcher never changes or deletes the files. Steam must be running and writing app manifests in its standard or Flatpak libraries. Completion removes the activity.
 * Recording detection follows one same-user gpu-screen-recorder process writing to an absolute file path. Replay buffers, multiple sessions and other backends are excluded. Pause tracking is local and may drift after external controls. Stop and pause validate identity and use a Linux pidfd.
 * Notification routing and per-screen drawer visibility require the [optional Caelestia bridge](docs/INTEGRATION.md). The default notifApps array is empty. Use e.g. `"notifApps": ["discord", "signal"]` after connecting the bridge. showPolkit is retained for config compatibility only. Existing system authentication remains in charge.
 * GitHub monitoring is off by default. Enable buildWatcher, authenticate gh with your own account, then run `caelestia-notch ipc builds addRepo OWNER/REPO`. Use removeRepo, getRepos, refresh or dismiss on the same target. The original service checks watched repositories about once a minute when idle and every ten seconds during a build. Running time is an estimate, not a GitHub percentage.

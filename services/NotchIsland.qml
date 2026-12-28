@@ -209,15 +209,12 @@ Singleton {
         target: Stopwatch
     }
 
-    // Downloads reports every change through the one signal, so this is activeChanged rather than
-    // a busyChanged that does not exist (see plugin/src/Caelestia/Services/downloads.hpp)
     Connections {
-        function onActiveChanged(): void {
-            if (!Downloads.busy)
+        target: Transfers
+        function onBusyChanged(): void {
+            if (!Transfers.busy)
                 root.downloadsTucked = false;
         }
-
-        target: Downloads
     }
 
     Connections {

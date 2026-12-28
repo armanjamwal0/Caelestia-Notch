@@ -35,7 +35,7 @@ ShellRoot {
                 activity: NotchIsland.activity,
                 timer: CountdownTimer.active,
                 stopwatch: Stopwatch.active,
-                downloads: Downloads.count,
+                downloads: Transfers.count,
                 shelf: Shelf.count,
                 visualiser: {
                     style: Audio.style,
@@ -72,18 +72,18 @@ ShellRoot {
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.namespace: "caelestia-notch"
             WlrLayershell.layer: island.fullscreenShelf ? WlrLayer.Overlay : WlrLayer.Top
-            WlrLayershell.keyboardFocus: island.controlsOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: island.interactive ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
             // Hyprland clears this grab on an outside click. Release it during
             // outbound file drags so other applications can receive the drop.
             HyprlandFocusGrab {
                 windows: [win]
-                active: island.controlsOpen && !Shelf.draggingOut
+                active: island.interactive && !Shelf.draggingOut
                 onCleared: {
-                    if (!Shelf.draggingOut)
+                    if (island.interactive && !Shelf.draggingOut)
                         island.controlMode = -1;
                 }
             }
-            implicitHeight: island.controlsOpen ? island.controls.y + island.controls.height + 12 : Math.ceil(island.insetTop + Math.max(1, island.bodyHeight) + 32)
+            implicitHeight: island.panelVisible ? island.controls.y + Math.max(468, island.controls.fullHeight, island.controls.height) + 12 : Math.ceil(island.insetTop + Math.max(1, island.bodyHeight) + 32)
             // Inscribe a capsule in the visible surface. Shadows, shoulders and the rest
             // of this layer surface pass through to the window underneath.
             readonly property int diameter: island.acceptsInput ? Math.max(0, Math.floor(Math.min(island.span, island.bodyHeight)) - 2) : 0
@@ -103,13 +103,13 @@ ShellRoot {
                     x: island.controls.x
                     y: island.controls.y + 24
                     width: island.controlsOpen ? island.controls.width : 0
-                    height: island.controlsOpen ? island.controls.height - 48 : 0
+                    height: island.controlsOpen ? Math.max(0, island.controls.height - 48) : 0
                 }
                 Region {
                     x: island.controls.x + 8
                     y: island.controls.y + 8
                     width: island.controlsOpen ? island.controls.width - 16 : 0
-                    height: island.controlsOpen ? island.controls.height - 16 : 0
+                    height: island.controlsOpen ? Math.max(0, island.controls.height - 16) : 0
                 }
                 x: win.startX + Math.floor(win.diameter / 2)
                 y: win.startY

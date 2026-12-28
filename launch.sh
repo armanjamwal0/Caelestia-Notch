@@ -24,6 +24,7 @@ start() {
     umask 077
     mkdir -p "$config" "$state"
     if [[ ! -e $config/config.json ]]; then cp -n "$root/config/config.json" "$config/"; fi
+    export CN_TRANSFER_WATCH=1
     export CN_CAEL=0
     if [[ ${CN_LOGIN:-0} == 1 ]]; then
         for attempt in {1..12}; do

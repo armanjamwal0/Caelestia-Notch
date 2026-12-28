@@ -27,7 +27,7 @@ trap 'rm -rf -- "$stage"' EXIT
 mkdir -p "$stage/app/build"
 cp -r shell.qml modules services components config assets launch.sh doctor.sh LICENSE ATTRIBUTION.md "$stage/app/"
 mkdir "$stage/app/scripts"
-cp scripts/compat.sh scripts/locks.py scripts/record.py "$stage/app/scripts/"
+cp scripts/compat.sh scripts/locks.py scripts/record.py scripts/transfers.py "$stage/app/scripts/"
 cp -r build/NotchCore build/libnotchcore.so "$stage/app/build/"
 echo Caelestia-Notch >"$stage/app/.caelestia-notch"
 if git rev-parse --verify HEAD >/dev/null 2>&1; then

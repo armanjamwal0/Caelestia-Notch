@@ -83,6 +83,7 @@ ShellRoot {
                 switch (step++) {
                 case 0:
                     Config.settings = {
+                        showTimer: true,
                         showDownloads: false
                     };
                     check(accessories.count === 2 && accessories.itemAtIndex(0).level === 0.78 && accessories.itemAtIndex(1).level === -1, "Bluetooth level and missing level");

@@ -51,18 +51,11 @@ Item {
     // so the island collapses after the content has gone rather than during it.
     property bool activityHeld
 
-    // NOTE(fork): the compact look (Config.notch.compact, on by default) - the cover art and the
-    // visualiser either side of the clock, and no track title between them until the pill is hovered
     readonly property bool minimal: Config.notch.compact
-
-    // NOTE(fork): whether the pointer is over the pill. Set by the Wrapper, which is the one that
-    // watches for it (the pill only sees the pointer while there is a name to bring out - see
-    // takesPointer there)
     property bool hovered
-
-    // Whether the track's name is out: always in the wider layout, and in the compact one while the
-    // pointer is over the pill or the pill has just come down for a new track (see trackChanged)
-    readonly property bool showTrack: root.showMedia && (!root.minimal || root.hovered || root.trackChanged)
+    // Do not shrink the title as the pointer crosses into the panel.
+    readonly property bool showTrack: root.showMedia && (root.playing || !root.minimal || root.hovered || root.trackChanged)
+    readonly property real playbackWidth: Math.min(Config.notch.maxTitleWidth, root.tight ? 188 : 316)
 
     // Eased 0..1 versions of the sections that grow in and out instead of snapping
     property real clockProg: showClock ? 1 : 0
@@ -341,7 +334,7 @@ Item {
             Item {
                 visible: root.trackProg > 0
                 Layout.alignment: Qt.AlignVCenter
-                implicitWidth: Math.max(0, trackRow.implicitWidth * root.trackProg)
+                implicitWidth: Math.max(0, (root.minimal ? root.playbackWidth : trackRow.implicitWidth) * root.trackProg)
                 implicitHeight: trackRow.implicitHeight
                 opacity: root.trackProg
                 clip: true
@@ -349,8 +342,9 @@ Item {
                 RowLayout {
                     id: trackRow
 
-                    anchors.left: parent.left
+                    anchors.horizontalCenter: parent.horizontalCenter
                     anchors.verticalCenter: parent.verticalCenter
+                    width: root.minimal ? Math.min(root.playbackWidth, implicitWidth) : implicitWidth
                     spacing: Tokens.spacing.medium
 
                     Text {
@@ -360,6 +354,8 @@ Item {
                         // Each of title and artist gets its own budget and elides on its own, so a long
                         // one can't eat into the other's space - they used to share one combined string
                         Layout.alignment: Qt.AlignVCenter
+                        Layout.minimumWidth: 0
+                        Layout.fillWidth: true
                         Layout.maximumWidth: root.tight ? Math.min(Config.notch.maxTitleWidth, 200) : Config.notch.maxTitleWidth
                         // Without showArtist this is just the title - artistFirst only matters once
                         // there are two fields to order
@@ -382,6 +378,8 @@ Item {
                         textFormat: Text.PlainText
                         visible: Config.notch.showArtist && root.trackArtist !== "" && root.trackTitle !== ""
                         Layout.alignment: Qt.AlignVCenter
+                        Layout.minimumWidth: 0
+                        Layout.fillWidth: true
                         Layout.maximumWidth: root.tight ? Math.min(Config.notch.maxTitleWidth, 200) : Config.notch.maxTitleWidth
                         text: Config.notch.artistFirst ? root.trackTitle : root.trackArtist
                         color: Colours.palette.onSurface

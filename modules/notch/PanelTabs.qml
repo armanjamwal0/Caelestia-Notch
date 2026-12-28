@@ -8,20 +8,23 @@ import qs.services
 RowLayout {
     id: root
     required property int mode
+    property bool pinned: false
+    signal togglePin()
     signal chosen(int mode)
     spacing: 4
 
-    Repeater {
-        model: [
+    readonly property var pages: [
+            { mode: 5, icon: "home", title: qsTr("Home") },
+            { mode: 6, icon: "download", title: qsTr("Downloads") },
             {
                 mode: 2,
                 icon: "music_note",
                 title: qsTr("Music")
             },
             {
-                mode: 0,
-                icon: "timer",
-                title: qsTr("Timer")
+                mode: Config.notch.showTimer ? 0 : 1,
+                icon: Config.notch.showTimer ? "timer" : "av_timer",
+                title: Config.notch.showTimer ? qsTr("Timer") : qsTr("Stopwatch")
             },
             {
                 mode: 3,
@@ -34,33 +37,26 @@ RowLayout {
                 title: qsTr("Devices")
             }
         ]
+    readonly property int activeMode: root.mode === 1 && Config.notch.showTimer ? 0 : root.mode
+    Repeater {
+        model: root.pages
         Rectangle {
             id: tab
             required property var modelData
-            readonly property bool selected: modelData.mode === (root.mode === 1 ? 0 : root.mode)
+            readonly property bool selected: modelData.mode === root.activeMode
             objectName: "tab" + modelData.mode
             implicitHeight: 36
-            implicitWidth: title.visible ? title.implicitWidth + 48 : 36
+            implicitWidth: 36
             radius: 18
             color: selected ? Colours.palette.primaryContainer : "transparent"
             MaterialIcon {
                 anchors.verticalCenter: parent.verticalCenter
-                x: tab.titleVisible ? 10 : 8
+                x: 8
                 width: 20
                 clip: true
                 text: tab.modelData.icon
                 fontStyle: Tokens.icon(20)
                 color: tab.selected ? Colours.palette.onPrimaryContainer : Colours.palette.onSurfaceVariant
-            }
-            readonly property bool titleVisible: selected && root.width >= 300
-            Text {
-                id: title
-                visible: tab.titleVisible
-                x: 34
-                anchors.verticalCenter: parent.verticalCenter
-                text: tab.modelData.title
-                font: Tokens.font.label.medium
-                color: Colours.palette.onPrimaryContainer
             }
             StateLayer {
                 color: Colours.palette.primary
@@ -68,12 +64,36 @@ RowLayout {
             }
         }
     }
-    Item {
+    Text {
         Layout.fillWidth: true
+        Layout.minimumWidth: 0
+        Layout.leftMargin: 6
+        text: root.width >= 410 ? (root.pages.find(page => page.mode === root.activeMode)?.title ?? "") : ""
+        elide: Text.ElideRight
+        font: Tokens.font.label.medium
+        color: Colours.palette.onSurface
+    }
+    Rectangle {
+        objectName: "pinPanel"
+        implicitWidth: 34
+        implicitHeight: 34
+        radius: 17
+        color: root.pinned ? Colours.palette.primaryContainer : "transparent"
+        MaterialIcon {
+            anchors.centerIn: parent
+            text: "push_pin"
+            fill: root.pinned ? 1 : 0
+            fontStyle: Tokens.icon(19)
+            color: root.pinned ? Colours.palette.onPrimaryContainer : Colours.palette.onSurfaceVariant
+        }
+        StateLayer {
+            color: Colours.palette.primary
+            onClicked: root.togglePin()
+        }
     }
     RowLayout {
         id: battery
-        visible: root.width > 430 && root.mode !== 4 && Config.notch.showBattery && !!UPower.displayDevice?.isLaptopBattery
+        visible: root.width > 485 && root.mode !== 4 && Config.notch.showBattery && !!UPower.displayDevice?.isLaptopBattery
         readonly property real level: Math.max(0, Math.min(1, UPower.displayDevice?.percentage ?? 0))
         readonly property bool charging: UPower.displayDevice?.state === UPowerDeviceState.Charging
         spacing: 8

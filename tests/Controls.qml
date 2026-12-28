@@ -51,6 +51,7 @@ ShellRoot {
                 switch (step++) {
                 case 0:
                     Config.settings = {
+                        showTimer: true,
                         showDownloads: false,
                         showMusic: false
                     };

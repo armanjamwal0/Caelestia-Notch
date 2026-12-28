@@ -18,7 +18,11 @@ Build locally with `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release` and `cmake -
 
 Only run the two session tests when a temporary second notch is acceptable. They do not edit the active desktop. Logs and captures from these tests can contain media titles or local file names. Do not publish them without checking their contents.
 
-Run `./tests/check.sh` for shell syntax, default JSON, simulated Caelestia IPC changes, isolated installation and eight offscreen QML suites. The installer tests use a mock systemd manager and verify migration from XDG startup, rollback and uninstall. A real logout and login is a separate desktop test.
+Run `./tests/check.sh` for shell syntax, default JSON, simulated Caelestia IPC changes, isolated installation and ten offscreen QML suites. The installer tests use a mock systemd manager and verify migration from XDG startup, rollback and uninstall. A real logout and login is a separate desktop test.
+
+The Home test moves the pointer from the pill to the preview, pins it, opens the Downloads shortcut and unpins to check automatic closing. On Wayland, also verify that typing continues in the original window during passive hover, outside clicks close pinned panels, and the top edge still opens the host dashboard.
+
+The transfer tests create an isolated browser database and check exact matching, byte totals, fallback and package progress. `python3 -B tests/transfers.py` exercises DNF5 log patterns and PackageKit role handling. For a live terminal check, download a file that takes several seconds with curl or wget and verify that the activity disappears when the process closes. Check real package progress during a scheduled update.
 
 ## Reproduction checklist
 
